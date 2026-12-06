@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
 
 BLOG_ROOT = Path(__file__).resolve().parent.parent
 
@@ -115,27 +116,52 @@ def convert_mermaid(lines: list[str]) -> list[str]:
     return out
 
 
-LINK_RE = re.compile(r"\]\((ch\d{2}|appendices)\.md(#[^)\s]+)?\)")
+# Read link destinations after the label. An inline code span can itself contain
+# a link example, so consume it before looking for link syntax on that line.
+LINK_RE = re.compile(
+    r"(?P<ticks>`+).*?(?P=ticks)"
+    r'|(?P<prefix>\]\(\s*|^ {0,3}\[[^\]]+\]:[ \t]+)'
+    r'(?P<dest><[^>\n]+>|(?:[^()<>\s]|\([^()\s]*\))+)'
+)
 
 
 def rewrite_links(body: str, book: str, slug_by_file: dict[str, str], path: Path) -> str:
-    """Rewrite the source's relative chapter links to absolute Hugo relrefs.
+    """Send chapter links to Hugo and other source files to the book repository."""
+    root = path.parent.parent.resolve()
 
-    `[text](ch03.md#anchor)` becomes `[text]({{< relref "/books/<book>/<slug>" >}}#anchor)`.
-    Anchors pass through unchanged: Hugo's default (GitHub-style) heading IDs
-    match the slugs the source repo's linkify step emits. Fenced code is skipped.
-    """
-    def repl(m: re.Match) -> str:
-        target = slug_by_file.get(m.group(1))
-        if target is None:
-            sys.exit(f"error: {path}: link to unknown chapter file {m.group(1)}.md")
-        return f']({{{{< relref "/books/{book}/{target}" >}}}}{m.group(2) or ""})'
+    def replace(m: re.Match) -> str:
+        raw = m["dest"]
+        if raw is None:
+            return m[0]
+        url = urlsplit(raw.strip("<>"))
+        if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
+            return m[0]
+        target = (path.parent / unquote(url.path)).resolve()
+        if not target.is_relative_to(root) or not target.exists():
+            raise ValueError(f"{path}: missing repository target {raw}")
+        suffix = ("?" + url.query if url.query else "") + ("#" + url.fragment if url.fragment else "")
+        if target.parent == path.parent.resolve() and target.suffix == ".md" and target.stem in slug_by_file:
+            slug = slug_by_file[target.stem]
+            dest = f'{{{{< relref "/books/{book}/{slug}" >}}}}'
+        else:
+            kind = "tree" if target.is_dir() else "blob"
+            name = quote(target.relative_to(root).as_posix(), safe="/")
+            dest = f"{BOOKS[book]['repo']}/{kind}/HEAD/{name}"
+        return m["prefix"] + dest + suffix
 
-    out, fence = [], False
+    out, fence = [], None
     for line in body.split("\n"):
-        if line.strip().startswith("```"):
-            fence = not fence
-        out.append(line if fence else LINK_RE.sub(repl, line))
+        stripped = line.strip()
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if fence is not None:
+            out.append(line)
+            if stripped == fence or (marker and marker[1].startswith(fence) and stripped == marker[1]):
+                fence = None
+        elif marker or stripped == "{{< mermaid >}}":
+            fence = marker[1] if marker else "{{< /mermaid >}}"
+            out.append(line)
+        else:
+            out.append(LINK_RE.sub(replace, line))
     return "\n".join(out)
 
 

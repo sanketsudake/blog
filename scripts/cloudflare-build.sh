@@ -37,3 +37,5 @@ else
     echo "Preview build for branch '${WORKERS_CI_BRANCH:-local}' -> baseURL ${preview_url}"
     hugo --gc --minify -e preview --baseURL "$preview_url"
 fi
+
+python3 scripts/check-book-links.py public
