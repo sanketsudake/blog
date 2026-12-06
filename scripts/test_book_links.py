@@ -41,6 +41,29 @@ class BookLinksTest(unittest.TestCase):
             page.write_text(page.read_text().replace("#typo", "#practice"))
             check(public)
 
+    def test_diagram_bundle_loads_on_the_commit_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp).resolve()
+            page = public / "books/demo/index.html"
+            page.parent.mkdir(parents=True)
+            chapter = ('<link rel=canonical href=https://branch.example/books/demo/>'
+                       '<div class=mermaid>graph TD; A-->B</div>')
+            bundle = "/js/mermaid.bundle.abc.js"
+            script = '<script integrity="sha256-abc" src="{}"></script>'
+            page.write_text(chapter)
+            with self.assertRaisesRegex(ValueError, "missing local Mermaid script"):
+                check(public)
+            page.write_text(chapter + script.format("https://branch.example" + bundle))
+            with self.assertRaisesRegex(ValueError, "relative URL"):
+                check(public)
+            page.write_text(chapter + script.format(bundle))
+            with self.assertRaisesRegex(ValueError, "missing fingerprinted asset"):
+                check(public)
+            script_file = public / bundle.lstrip("/")
+            script_file.parent.mkdir()
+            script_file.touch()
+            check(public)
+
 
 if __name__ == "__main__":
     unittest.main()

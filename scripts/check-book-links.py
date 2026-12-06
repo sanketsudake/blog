@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the links in rendered book pages against the published files and IDs."""
+"""Check links, heading IDs, and bundled assets in rendered book pages."""
 from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
@@ -12,6 +12,8 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = []
+        self.bundles = []
+        self.has_diagram = False
         self.canonical = None
         self.feed(path.read_text(encoding="utf-8"))
 
@@ -19,6 +21,13 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.add(attrs["id"])
+        if "mermaid" in attrs.get("class", "").split():
+            self.has_diagram = True
+        if "integrity" in attrs:
+            if tag == "script" and "src" in attrs:
+                self.bundles.append((tag, attrs["src"]))
+            if tag == "link" and "href" in attrs:
+                self.bundles.append((tag, attrs["href"]))
         if tag == "a" and "href" in attrs:
             self.links.append(attrs["href"])
         if tag == "link" and attrs.get("rel") == "canonical":
@@ -36,6 +45,21 @@ def check(public):
         if not page.canonical:
             raise ValueError(f"{path}: missing canonical URL")
         origin = urlsplit(page.canonical)
+        has_mermaid_bundle = False
+        for tag, asset in page.bundles:
+            url = urlsplit(asset)
+            if url.netloc and url.netloc != origin.netloc:
+                continue
+            if url.scheme or url.netloc:
+                raise ValueError(f"{path}: use a relative URL for the fingerprinted asset {asset!r}")
+            url = urlsplit(urljoin(page.canonical, asset))
+            target = (public / unquote(url.path).lstrip("/")).resolve()
+            if not target.is_relative_to(public) or not target.is_file():
+                raise ValueError(f"{path}: missing fingerprinted asset {asset!r}")
+            if tag == "script" and target.name.startswith("mermaid.bundle.") and target.suffix == ".js":
+                has_mermaid_bundle = True
+        if page.has_diagram and not has_mermaid_bundle:
+            raise ValueError(f"{path}: missing local Mermaid script")
         for href in page.links:
             url = urlsplit(urljoin(page.canonical, href))
             if url.scheme == "mailto" and url.path:
