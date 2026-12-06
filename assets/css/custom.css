@@ -813,6 +813,24 @@ a.book-sidebar__item:hover {
   cursor: zoom-in;
 }
 
+.diagram-zoom__open {
+  display: none;
+}
+
+@media screen {
+  .diagram-zoom__open:has(+ .mermaid svg) {
+    display: block;
+    min-height: 44px;
+    margin: 0.5rem 0 0.25rem auto;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: zoom-in;
+  }
+}
+
 html.diagram-zoom-open {
   overflow: hidden;
 }
@@ -820,8 +838,17 @@ html.diagram-zoom-open {
 .diagram-zoom {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
   padding: 1rem;
+  background: transparent;
+}
+
+.diagram-zoom::backdrop {
   background: rgba(0, 0, 0, 0.55);
 }
 
@@ -856,6 +883,18 @@ html.diagram-zoom-open {
   max-width: none !important;
 }
 
+.diagram-zoom__hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: rgba(var(--color-neutral-800), 0.9);
+  color: rgba(var(--color-neutral), 1);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
 .diagram-zoom__controls {
   position: absolute;
   top: 0.9rem;
@@ -866,8 +905,8 @@ html.diagram-zoom-open {
 }
 
 .diagram-zoom__btn {
-  width: 2.25rem;
-  height: 2.25rem;
+  min-width: 44px;
+  height: 44px;
   border: none;
   border-radius: 9999px;
   background: rgba(var(--color-neutral-300), 0.5);
@@ -875,6 +914,10 @@ html.diagram-zoom-open {
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.diagram-zoom__btn[data-zoom="fit"] {
+  font-size: 1rem;
 }
 
 .diagram-zoom__btn:hover {
