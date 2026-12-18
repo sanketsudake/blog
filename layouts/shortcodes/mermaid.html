@@ -1,0 +1,22 @@
+{{- $diagram := .Inner -}}
+{{- /* Mermaid also uses flowchart spacing for state transitions.
+       Leave room for labels on both directions of a return path. */ -}}
+{{- if hasPrefix (strings.TrimSpace $diagram) "stateDiagram" -}}
+  {{- $diagram = printf "---\nconfig: {flowchart: {nodeSpacing: 100, rankSpacing: 100}}\n---\n%s" $diagram -}}
+{{- end -}}
+{{- if eq .Page.Section "books" -}}
+  {{- /* Keep imported chapters intact. Adapt only their legacy white-text role styles. */ -}}
+  {{- $roles := dict
+    "leader" "fill:#0f766e,stroke:#115e59"
+    "standby" "fill:#475569,stroke:#334155"
+    "lease" "fill:#92400e,stroke:#78350f"
+    "resource" "fill:#be123c,stroke:#9f1239"
+    "external" "fill:#51459b,stroke:#40377c"
+    "process" "fill:#0369a1,stroke:#075985"
+  -}}
+  {{- range $role, $style := $roles -}}
+    {{- $pattern := printf "(?m)^ *classDef %s fill:#[[:xdigit:]]{6},stroke:#[[:xdigit:]]{6},color:#fff *$" $role -}}
+    {{- $diagram = replaceRE $pattern (printf "  classDef %s %s,color:#fff" $role $style) $diagram -}}
+  {{- end -}}
+{{- end -}}
+<div class="mermaid" align="center">{{ $diagram }}</div>

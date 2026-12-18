@@ -1150,7 +1150,59 @@ a.book-sidebar__item:hover {
    zoom, ×/Escape/backdrop close. */
 
 .mermaid {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-top: 1.5rem;
+}
+
+.mermaid svg {
   cursor: zoom-in;
+  display: block;
+  margin: 0 auto;
+}
+
+:is(.mermaid, .diagram-zoom) {
+  --diagram-paper: rgb(var(--color-neutral));
+  --diagram-ink: rgb(var(--color-neutral-700));
+}
+
+.dark :is(.mermaid, .diagram-zoom) {
+  --diagram-paper: rgb(var(--color-neutral-800));
+  --diagram-ink: rgb(var(--color-neutral-200));
+}
+
+:is(.mermaid, .diagram-zoom) svg .edgeLabel p {
+  background: var(--diagram-paper) !important;
+  color: var(--diagram-ink) !important;
+}
+
+:is(.mermaid, .diagram-zoom) svg :is(.messageText, .loopText, .loopText tspan) {
+  fill: var(--diagram-ink) !important;
+  paint-order: stroke;
+  stroke: var(--diagram-paper) !important;
+  stroke-width: 4px;
+}
+
+:is(.mermaid, .diagram-zoom) svg marker[id$="sequencenumber"] circle {
+  fill: #475569 !important;
+}
+
+:is(.mermaid, .diagram-zoom) svg .sequenceNumber {
+  fill: white !important;
+}
+
+.diagram-expand {
+  display: block;
+  margin: 0 auto 1rem;
+  min-height: 44px;
+  color: rgb(var(--color-neutral-700));
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dark .diagram-expand {
+  color: rgb(var(--color-neutral-200));
 }
 
 html.diagram-zoom-open {
@@ -1160,8 +1212,16 @@ html.diagram-zoom-open {
 .diagram-zoom {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
   padding: 1rem;
+  background: transparent;
+}
+
+.diagram-zoom::backdrop {
   background: rgba(0, 0, 0, 0.55);
 }
 
@@ -1193,6 +1253,10 @@ html.diagram-zoom-open {
 
 .diagram-zoom__stage svg {
   display: block;
+  margin: 0;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: auto;
   max-width: none !important;
 }
 

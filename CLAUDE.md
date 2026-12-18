@@ -24,6 +24,9 @@ But these files copy a **Congo module partial/layout** and patch it — after an
 - `layouts/single.html` — identical to upstream except one added line in the footer: `{{ partial "related.html" . }}` (related posts, driven by the `[related]` config in `hugo.toml` and `layouts/_partials/related.html`).
 - `layouts/index.json` — upstream's search index with one added filter: the `books` section is excluded (a ~43k-word book would multiply the Fuse.js index the homepage ships).
   Re-diff against upstream `index.json`.
+- Compare `layouts/shortcodes/mermaid.html` with Congo's `layouts/_shortcodes/mermaid.html` and check `assets/js/mermaid.js` against the theme bundle.
+  The shortcode adapts the book palette and state diagram spacing.
+  The site disables automatic rendering so `assets/js/diagram-zoom.js` can call `mermaid.run` with a callback for each SVG.
 
 ## Build, serve, deploy
 
@@ -121,10 +124,15 @@ Prefer Mermaid over committed image assets when a diagram is structural (flow, s
 
 Every mermaid diagram site-wide (posts, books, talks) is click-to-zoom: a dependency-free lightbox in `assets/js/diagram-zoom.js`, shipped by `layouts/_partials/extend-footer.html` only on pages that use the mermaid shortcode (the same `HasShortcode` guard Congo's `vendor.html` uses), styled under `.diagram-zoom` in `assets/css/custom.css`.
 Wheel and pinch zoom, drag pans, +/−/× controls sit top-right, Escape/backdrop close, double-click refits.
+The Expand diagram button opens the same dialog from the keyboard.
+Use the arrow keys to pan, plus and minus to zoom, and 0 to fit the diagram.
+Wide diagrams scroll inside the article to keep 16 px labels at about 14 px or larger.
 
 ### Mermaid theme — color nodes by semantic role
 
-Use the semantic `classDef` palette and rules in the `author-mermaid-diagram` skill — color nodes by role (leader, lease, resource, …) so flow/sequence diagrams read at a glance.
+Use the semantic `classDef` palette in the `author-mermaid-diagram` skill for flowcharts.
+Keep the book role colors in the shortcode in sync with the skill.
+For sequences, use the theme settings in `assets/js/mermaid.js`.
 Class every node once you class one.
 
 Keep code snippets in posts minimal — the existing pattern is "one canonical snippet to anchor the idea, then link to the repo for the full implementation."
