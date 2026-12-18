@@ -1,4 +1,4 @@
-{{- /* OVERRIDE of congo v2.13.0 layouts/_partials/schema.html.
+{{- /* OVERRIDE of congo v2.14.0 layouts/_partials/schema.html.
        Changes vs. upstream are confined to the `.IsPage` Article block:
          - @type is BlogPosting for posts (Article for talks/other)
          - adds an absolute `image` (feature.png for post bundles, images[] for talks, site fallback)
@@ -16,7 +16,8 @@
       "position" ($scratchCtx.Get "count")
       "name" (.Title | humanize | title)
       "item" .Permalink
-    )) -}}
+      ))
+    -}}
     {{- $scratchCtx.Add "count" 1 -}}
   {{- end }}
 {{- end -}}
@@ -29,7 +30,7 @@
     "@id": "{{ (site.GetPage "/").Permalink | safeURL }}",
     "name": "{{ .Site.Title | safeJS }}",
     {{ with .Site.Params.description }}"description": "{{ . | safeJS }}",{{ end }}
-    {{ with .Site.LanguageCode }}"inLanguage": "{{ . }}",{{ end }}
+    {{ with .Site.Language.Locale }}"inLanguage": "{{ . }}",{{ end }}
     "url": "{{ (site.GetPage "/").Permalink | safeURL }}",
     {{ with .Site.Params.keywords }}"keywords": {{ . }},{{ end }}
     "publisher" : {
@@ -58,7 +59,7 @@
     {{ with .Description }}"description": "{{ . | safeJS }}",{{ end }}
     {{ with .Summary }}"abstract": "{{ . | safeJS }}",{{ end }}
     {{ with $img }}"image": "{{ . }}",{{ end }}
-    {{ with .Site.LanguageCode }}"inLanguage": "{{ . }}",{{ end }}
+    {{ with .Site.Language.Locale }}"inLanguage": "{{ . }}",{{ end }}
     "url" : "{{ .Permalink }}",
     "author" : {
       "@type": "Person",
@@ -82,8 +83,7 @@
     "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ .Permalink }}" },
     "wordCount": "{{ .WordCount }}"
   }
-  </script>
-  {{- /* Source: https://bullaki.com/projects/web-design/seo-with-hugo-5-breadcrumbs/ */}}
+  </script> {{- /* Source: https://bullaki.com/projects/web-design/seo-with-hugo-5-breadcrumbs/ */}}
   {{- $scratch := newScratch -}}
   {{- $scratch.Set "count" 1 -}}
   {{ partial "inline/breadcrumbData" (dict "scratch" $scratch "parent" .Parent) }}
@@ -94,16 +94,17 @@
       "position" ($scratch.Get "count")
       "name" .LinkTitle
       "item" .Permalink
-    )) -}}
+      ))
+    -}}
     {{- $scratch.Add "count" 1 -}}
   {{- end }}
-
 
   {{- $scratch.Add "listItem" (slice (dict
     "@type" "ListItem"
     "position" ($scratch.Get "count")
     "name" (.Title | humanize | title)
-  )) -}}
+    ))
+  -}}
 
   {{- $scratch.SetInMap "breadcrumb" "@context" "https://schema.org" -}}
   {{- $scratch.SetInMap "breadcrumb" "@type" "BreadcrumbList" -}}

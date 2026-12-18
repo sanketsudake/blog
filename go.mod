@@ -1,5 +1,5 @@
 module github.com/sanketsudake/blog
 
-go 1.26.1
+go 1.27.5
 
-require github.com/jpanther/congo/v2 v2.13.0 // indirect
+require github.com/jpanther/congo/v2 v2.14.0 // indirect

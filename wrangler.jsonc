@@ -24,8 +24,8 @@
 // Build environment variables (set under Settings -> Build -> Variables
 // for both Production and Preview):
 //
-//   HUGO_VERSION = 0.157.0   // matches .github/workflows/publish.yml
-//   GO_VERSION   = 1.26.1    // Congo theme is a Hugo Module (go.mod),
+//   HUGO_VERSION = 0.172.3   // matches scripts/cloudflare-build.sh
+//   GO_VERSION   = 1.27.5    // Congo theme is a Hugo Module (go.mod),
 //                            // so the build container needs Go to run
 //                            // `hugo mod get`
 {

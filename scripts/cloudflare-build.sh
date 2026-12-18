@@ -29,6 +29,19 @@ PRODUCTION_BRANCH="master"
 WORKER_NAME="ssudake-blog"
 ACCOUNT_SUBDOMAIN="sanketsudake"
 
+# Workers and the manual Pages build both use Linux x86-64 runners.
+# Keep previews working even when the dashboard still selects an older Hugo.
+version=0.172.3
+if [[ "$(uname -sm)" == "Linux x86_64" && "$(hugo version 2>/dev/null || true)" != "hugo v${version}"* ]]; then
+    tools=$(mktemp -d)
+    trap 'rm -rf "$tools"' EXIT
+    archive="hugo_${version}_linux-amd64.tar.gz"
+    curl -fsSL --retry 3 "https://github.com/gohugoio/hugo/releases/download/v$version/$archive" -o "$tools/$archive"
+    echo "b05a8b1bb32e36b4e87e83b9f3ea26ccb1376c52385b9e9b919ddcf4832ad57f  $tools/$archive" | sha256sum -c -
+    tar -xzf "$tools/$archive" -C "$tools" hugo
+    export PATH="$tools:$PATH"
+fi
+
 if [ "${WORKERS_CI_BRANCH:-}" = "$PRODUCTION_BRANCH" ]; then
     hugo --gc --minify -e production
 else

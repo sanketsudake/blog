@@ -7,16 +7,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Hugo static site for `ssudake.com` — Sanket's personal blog (technical posts on Kubernetes, distributed systems, AI infra) and a talks index.
 The Congo theme is consumed as a Hugo Module via `go.mod` (`github.com/jpanther/congo/v2`), so there is no `themes/` directory and Go is required to build.
 
-Hugo is pinned in CI to `0.157.0` and Go to `1.26.1` (`.github/workflows/publish.yml`).
+Both builds use Hugo `0.172.3` (`scripts/cloudflare-build.sh`) and Go `1.27.5` (`go.mod`).
+Update the Linux archive checksum with each Hugo upgrade.
 Match those locally if a build behaves oddly.
 
 ### Theme overrides to re-diff on Congo upgrade
 
 Most of `layouts/` is upgrade-safe (custom talks layouts, shortcodes, robots.txt, llms.txt templates, and an `rss.xml` that overrides Hugo's *embedded* template, not a Congo one).
-But three files copy a **Congo module partial/layout** and patch it — after any `hugo mod get -u`, re-diff each against the new module version (`~/Library/Caches/hugo_cache/modules/.../jpanther/congo/v2@<ver>/layouts/`) and re-apply the change:
+But these files copy a **Congo module partial/layout** and patch it — after any `hugo mod get -u`, re-diff each against the new module version (`~/Library/Caches/hugo_cache/modules/.../jpanther/congo/v2@<ver>/layouts/`) and re-apply the change:
 
 - `layouts/_partials/schema.html` — adds `image`, `BlogPosting` type, `publisher`, and a URL-form `mainEntityOfPage` to the Article JSON-LD.
   Only the `.IsPage` block differs from upstream.
+- `layouts/_partials/sharing-links.html` — replaces the removed `site.Data` with `hugo.Data`.
+  Remove this override when Congo updates the partial.
 - `layouts/single.html` — identical to upstream except one added line in the footer: `{{ partial "related.html" . }}` (related posts, driven by the `[related]` config in `hugo.toml` and `layouts/_partials/related.html`).
 - `layouts/_partials/recent-articles.html` — renders the homepage "Recent" list compact (title + meta only), dropping the summary and thumbnail blocks that upstream's `article-link.html` would emit.
   Exists because `list.showSummary = true` (in `params.toml`) is global: it should enrich the `/posts/` and taxonomy lists but *not* clutter the landing page.
@@ -33,7 +36,9 @@ hugo mod get -u            # refresh the Congo theme module
 hugo mod tidy
 ```
 
-Deploy is automatic: pushing to `master` triggers `.github/workflows/publish.yml`, which builds with Hugo `0.157.0` and pushes the rendered site to `sanketsudake/sanketsudake.github.io@master` (CNAME `ssudake.com`) using `SYNC_BUILD_TOKEN`.
+Cloudflare Workers builds `master` for production and other branches for preview.
+Both use `bash scripts/cloudflare-build.sh`.
+The GitHub Pages workflow is a manual fallback.
 There are no tests and no linter — `hugo` itself is the only check that needs to pass before merge.
 
 ## Content layout — the conventions that matter

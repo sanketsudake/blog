@@ -1,5 +1,5 @@
 baseURL = "https://ssudake.com/"
-languageCode = "en"
+locale = "en"
 
 # Drives the related-posts block (layouts/_partials/related.html). Relatedness
 # is dominated by shared tags, lightly broken by recency.
