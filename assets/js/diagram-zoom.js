@@ -62,7 +62,8 @@
       var pw = panel.clientWidth;
       var ph = panel.clientHeight;
       var sidePad = Math.min(FIT_PAD, pw * 0.04);
-      scale = Math.min((pw - 2 * sidePad) / size.w, (ph - 2 * FIT_PAD) / size.h, 1.5);
+      var verticalPad = Math.min(FIT_PAD, ph * 0.25);
+      scale = Math.min((pw - 2 * sidePad) / size.w, (ph - 2 * verticalPad) / size.h, 1.5);
       tx = (pw - size.w * scale) / 2;
       ty = (ph - size.h * scale) / 2;
       apply();
@@ -181,20 +182,28 @@
     var svg = document.getElementById(id);
     var diagram = svg.closest('.mermaid');
     var title = svg.querySelector('title')?.textContent;
+    var actions = document.createElement('div');
+    actions.className = 'diagram-actions';
+    var hint = document.createElement('span');
+    hint.textContent = 'Scroll sideways';
+    hint.id = id + '-scroll';
     var trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'diagram-expand';
     trigger.textContent = 'Expand diagram';
     if (title) trigger.setAttribute('aria-label', 'Expand diagram — ' + title);
     trigger.setAttribute('aria-haspopup', 'dialog');
-    diagram.after(trigger);
+    actions.append(hint, trigger);
+    diagram.after(actions);
 
     // Limit downscaling to keep 16px labels near 14px on narrow screens.
     svg.style.minWidth = (svgSize(svg).w * 0.875) + 'px';
     function updateScrollHint() {
       var wide = diagram.scrollWidth > diagram.clientWidth + 1;
       diagram.tabIndex = wide ? 0 : -1;
-      trigger.textContent = wide ? 'Scroll sideways or expand diagram' : 'Expand diagram';
+      hint.hidden = !wide;
+      if (wide) diagram.setAttribute('aria-describedby', hint.id);
+      else diagram.removeAttribute('aria-describedby');
     }
     updateScrollHint();
     new ResizeObserver(updateScrollHint).observe(diagram);

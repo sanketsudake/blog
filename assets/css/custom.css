@@ -1191,17 +1191,24 @@ a.book-sidebar__item:hover {
   fill: white !important;
 }
 
-.diagram-expand {
-  display: block;
+.diagram-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 1rem;
   margin: 0 auto 1rem;
-  min-height: 44px;
   color: rgb(var(--color-neutral-700));
   font-size: 0.85rem;
+}
+
+.diagram-expand {
+  min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.dark .diagram-expand {
+.dark .diagram-actions {
   color: rgb(var(--color-neutral-200));
 }
 
