@@ -26,19 +26,18 @@ In production, reconciliations back up, the queue grows, and the latency SLO sli
 The instinctive fix, `kubectl scale --replicas=3`, makes things dramatically worse: now three replicas race on the same CRs, fight over Status updates, and triple the load on the external API.
 
 {{< mermaid >}}
-flowchart LR
-    CR[(CustomResource)]
-    P1[Pod 1] -->|reconcile| CR
-    P2[Pod 2] -->|reconcile| CR
-    P3[Pod 3] -->|reconcile| CR
-    CR -.->|conflicting<br/>Status updates| API[kube-apiserver]
-    P1 -.->|duplicate<br/>external calls| EXT[External API]
-    P2 -.->|duplicate<br/>external calls| EXT
-    P3 -.->|duplicate<br/>external calls| EXT
-    classDef pod fill:#fb7185,stroke:#be123c,color:#fff
-    classDef resource fill:#f59e0b,stroke:#b45309,color:#fff
-    classDef external fill:#64748b,stroke:#334155,color:#fff
-    class P1,P2,P3 pod
+flowchart TB
+    accTitle: Three replicas race on one object
+    accDescr: All three pods reconcile the same custom resource. They make duplicate calls to the external API and write conflicting status updates to the Kubernetes API.
+    P1[Pod 1] --> CR[Reconcile the same object]
+    P2[Pod 2] --> CR
+    P3[Pod 3] --> CR
+    CR -->|Conflicting<br/>status writes| API[kube-apiserver]
+    CR -->|Duplicate<br/>calls| EXT[External API]
+    classDef resource fill:#be123c,stroke:#9f1239,color:#fff
+    classDef external fill:#51459b,stroke:#40377c,color:#fff
+    classDef process fill:#0369a1,stroke:#075985,color:#fff
+    class P1,P2,P3 process
     class CR resource
     class API,EXT external
 {{< /mermaid >}}
@@ -115,15 +114,17 @@ Every pod competes for a single shared Lease.
 Whoever wins becomes the leader and runs the reconcile loop; the rest stand by, ready to take over when the lease expires.
 
 {{< mermaid >}}
-flowchart TD
-    A[Pod starts] --> B[Compete for single Lease]
-    B -->|won| C[Leader: process all objects]
-    B -->|lost| D[Standby: wait for lease expiry]
-    D -->|lease expired| B
-    classDef process fill:#38bdf8,stroke:#0369a1,color:#fff
-    classDef lease fill:#f59e0b,stroke:#b45309,color:#fff
-    classDef leader fill:#10b981,stroke:#047857,color:#fff
-    classDef standby fill:#94a3b8,stroke:#475569,color:#fff
+flowchart TB
+    accTitle: Active-passive election
+    accDescr: Each pod competes for one Lease. The winner reconciles all objects. The other pods wait and compete again when the Lease expires.
+    A[Pod starts] --> B[Compete for one Lease]
+    B -->|Win| C[Leader<br/>Reconcile all]
+    B -->|Lose| D[Standby]
+    D -->|On expiry| B
+    classDef leader fill:#0f766e,stroke:#115e59,color:#fff
+    classDef standby fill:#475569,stroke:#334155,color:#fff
+    classDef lease fill:#92400e,stroke:#78350f,color:#fff
+    classDef process fill:#0369a1,stroke:#075985,color:#fff
     class A process
     class B lease
     class C leader
@@ -148,21 +149,22 @@ A pod becomes the leader for bucket `B` when it wins lease `<prefix>-B`.
 `IsLeader(key)` does a fast hash (`fnv32a(key) % N`) and returns whether *this pod* owns the lease for that bucket.
 
 {{< mermaid >}}
-flowchart TD
-    A[Pod starts] --> B["Start N lease electors (one per bucket)"]
-    B --> C["Compete for lease prefix-0 … prefix-(N-1)"]
-    C --> D[Won some bucket leases]
-    C --> E[Lost some bucket leases]
-    D --> F["IsLeader(key): hash(key)%N → owned bucket → true"]
-    E --> G["IsLeader(key): hash(key)%N → unowned bucket → false"]
-    classDef process fill:#38bdf8,stroke:#0369a1,color:#fff
-    classDef lease fill:#f59e0b,stroke:#b45309,color:#fff
-    classDef leader fill:#10b981,stroke:#047857,color:#fff
-    classDef standby fill:#94a3b8,stroke:#475569,color:#fff
-    class A,B process
-    class C lease
-    class D,F leader
-    class E,G standby
+flowchart TB
+    accTitle: How a pod decides whether to reconcile a key
+    accDescr: Each pod competes for all N Leases. For each key it computes the bucket and processes the key only if it holds that bucket’s Lease.
+    A[Start one elector per bucket] --> B[Compete for all N Leases]
+    B -->|For each key| C["Bucket = hash(key) % N"]
+    C --> D{Hold this<br/>bucket’s Lease?}
+    D -->|Yes| E[Reconcile key]
+    D -->|No| F[Skip key]
+    classDef leader fill:#0f766e,stroke:#115e59,color:#fff
+    classDef standby fill:#475569,stroke:#334155,color:#fff
+    classDef lease fill:#92400e,stroke:#78350f,color:#fff
+    classDef process fill:#0369a1,stroke:#075985,color:#fff
+    class A,C,D process
+    class B lease
+    class E leader
+    class F standby
 {{< /mermaid >}}
 
 ### How distribution emerges
@@ -179,37 +181,43 @@ The distribution that falls out of this is a function of how many pods (`M`) are
 
 | Scenario | Behavior |
 |----------|----------|
-| **M = N** | Steady state. Each pod wins ~1 bucket. |
-| **M < N** | Some pods hold multiple buckets. With 3 pods and 4 buckets, expect ~2 buckets each (depending on the lease race). |
-| **M > N** | At most N pods are active leaders; extras sit as hot-standby per bucket. |
+| **M = N** | Each pod can win one bucket, but a pod can also win more than one. |
+| **M < N** | At least one pod holds multiple buckets once all Leases are held. |
+| **M > N** | At most N pods lead buckets. The remaining pods are on standby. |
+
+**Three pods, four buckets.**
+One possible split is 2, 1, 1.
 
 {{< mermaid >}}
 flowchart LR
-    subgraph "M=3 pods, N=4 buckets (M < N)"
-        P1[Pod A] -->|leads| B0[Bucket 0]
-        P1 -->|leads| B1[Bucket 1]
-        P2[Pod B] -->|leads| B2[Bucket 2]
-        P3[Pod C] -->|leads| B3[Bucket 3]
-    end
-    classDef leader fill:#10b981,stroke:#047857,color:#fff
-    classDef lease fill:#f59e0b,stroke:#b45309,color:#fff
+    accTitle: Three pods share four buckets
+    accDescr: Pod A leads buckets 0 and 1. Pod B leads bucket 2. Pod C leads bucket 3.
+    P1[Pod A] -->|Leads| B0[Bucket 0]
+    P1 -->|Leads| B1[Bucket 1]
+    P2[Pod B] -->|Leads| B2[Bucket 2]
+    P3[Pod C] -->|Leads| B3[Bucket 3]
+    classDef leader fill:#0f766e,stroke:#115e59,color:#fff
+    classDef lease fill:#92400e,stroke:#78350f,color:#fff
     class P1,P2,P3 leader
     class B0,B1,B2,B3 lease
 {{< /mermaid >}}
 
+**Four pods, two buckets.**
+In this example, two pods lead and two are on standby.
+
 {{< mermaid >}}
 flowchart LR
-    subgraph "M=4 pods, N=2 buckets (M > N)"
-        P1[Pod A] -->|leads| B0[Bucket 0]
-        P2[Pod B] -->|leads| B1[Bucket 1]
-        P3[Pod C] -.->|standby| B0
-        P4[Pod D] -.->|standby| B1
-    end
-    classDef leader fill:#10b981,stroke:#047857,color:#fff
-    classDef standby fill:#94a3b8,stroke:#475569,color:#fff
-    classDef lease fill:#f59e0b,stroke:#b45309,color:#fff
+    accTitle: Four pods compete for two buckets
+    accDescr: Pods A and B each lead one bucket. Pods C and D are on standby and can compete for either Lease.
+    P1[Pod A] -->|Leads| B0[Bucket 0]
+    P2[Pod B] -->|Leads| B1[Bucket 1]
+    P3[Pod C] -.-> S[Standby for<br/>either bucket]
+    P4[Pod D] -.-> S
+    classDef leader fill:#0f766e,stroke:#115e59,color:#fff
+    classDef standby fill:#475569,stroke:#334155,color:#fff
+    classDef lease fill:#92400e,stroke:#78350f,color:#fff
     class P1,P2 leader
-    class P3,P4 standby
+    class P3,P4,S standby
     class B0,B1 lease
 {{< /mermaid >}}
 
@@ -255,16 +263,18 @@ A StatefulSet decides *what identity* a pod has.
 The third strategy combines both.
 
 {{< mermaid >}}
-flowchart TD
-    A[Pod starts] --> B["Resolve identity (arg or HOSTNAME)"]
-    B --> C[Compete for shared Lease]
-    C -->|won| D[Leader: active instance]
-    C -->|lost| E[Standby: wait for lease expiry]
-    E -->|lease expired| C
-    classDef process fill:#38bdf8,stroke:#0369a1,color:#fff
-    classDef lease fill:#f59e0b,stroke:#b45309,color:#fff
-    classDef leader fill:#10b981,stroke:#047857,color:#fff
-    classDef standby fill:#94a3b8,stroke:#475569,color:#fff
+flowchart TB
+    accTitle: Election with a stable StatefulSet identity
+    accDescr: The pod uses an explicit identity or its stable hostname to compete for one Lease. A standby can take over when the Lease expires.
+    A[Pod starts] --> B[Use explicit ID or HOSTNAME]
+    B --> C[Compete for one Lease]
+    C -->|Win| D[Active leader]
+    C -->|Lose| E[Standby]
+    E -->|On expiry| C
+    classDef leader fill:#0f766e,stroke:#115e59,color:#fff
+    classDef standby fill:#475569,stroke:#334155,color:#fff
+    classDef lease fill:#92400e,stroke:#78350f,color:#fff
+    classDef process fill:#0369a1,stroke:#075985,color:#fff
     class A,B process
     class C lease
     class D leader
