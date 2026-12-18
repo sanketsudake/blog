@@ -19,7 +19,8 @@ But these files copy a **Congo module partial/layout** and patch it — after an
 - `layouts/_partials/schema.html` — adds `image`, `BlogPosting` type, `publisher`, and a URL-form `mainEntityOfPage` to the Article JSON-LD.
   Only the `.IsPage` block differs from upstream.
 - `layouts/_partials/sharing-links.html` — replaces the removed `site.Data` with `hugo.Data`.
-  Remove this override when Congo updates the partial.
+  It also escapes share parameters and separates the Bluesky title from its URL.
+  Check both changes and the English Bluesky label in `i18n/en.yaml` on upgrade.
 - `layouts/single.html` — identical to upstream except one added line in the footer: `{{ partial "related.html" . }}` (related posts, driven by the `[related]` config in `hugo.toml` and `layouts/_partials/related.html`).
 - `layouts/index.json` — upstream's search index with one added filter: the `books` section is excluded (a ~43k-word book would multiply the Fuse.js index the homepage ships).
   Re-diff against upstream `index.json`.
