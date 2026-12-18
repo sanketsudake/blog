@@ -258,9 +258,14 @@ def main() -> None:
     for c in chapters:
         page_dir = out_dir / c["slug"]
         page_dir.mkdir()
+        # Distinguish the two Appendices in browser tabs and bookmarks.
+        title = c["title"]
+        if c["slug"] == "appendices":
+            title = f"{cfg['title']} — {title}"
         fm = front_matter(
             book, commit,
-            title=toml_str(c["title"]),
+            title=toml_str(title),
+            **({"linkTitle": toml_str(c["title"])} if title != c["title"] else {}),
             date=date,
             weight=str(c["number"]),
             summary=toml_str(c["summary"]),

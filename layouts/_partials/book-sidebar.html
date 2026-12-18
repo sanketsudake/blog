@@ -9,7 +9,7 @@
   {{ $part := "" }}
   <ul class="book-sidebar__list">
     {{ range $book.RegularPages.ByWeight }}
-      {{ $label := replaceRE `^Chapter (\d+) — ` "$1. " .Title }}
+      {{ $label := replaceRE `^Chapter (\d+) — ` "$1. " .LinkTitle }}
       {{ with .Params.part }}
         {{ if ne . $part }}
           {{ $part = . }}
