@@ -6,13 +6,15 @@ date: 2018-07-07T19:13:17+05:30
 showDate: false
 showReadingTime: false
 showWordCount: false
+showTaxonomies: false
+showAuthor: false
+sharingLinks: false
 ---
-
-## About Me
 
 I am a Principal Engineer at Improving with 11+ years of experience.
 My areas of interest are containers, Cloud and Distributed Systems.
 I am an open-source contributor and maintainer for the Fission serverless platform on Kubernetes.
+
 I wrote two free books, readable online or as a PDF: the [Kubernetes Internals Worksheet](/books/k8s-worksheet/), on Kubernetes internals for senior to principal engineers, and the [Agentic Engineering Worksheet](/books/agentic-engineering/), on building and operating AI agents from the first tool loop to production.
 
 I am a tech enthusiast and like to explore different technologies from Linux kernel to various cloud platforms.

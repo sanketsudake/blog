@@ -56,12 +56,12 @@
       stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
     }
 
-    // Fit within the panel with FIT_PAD margins; never upscale small
-    // diagrams past natural size — whitespace beats blur.
+    // Keep the toolbar clear above the diagram but use more width on phones.
     function fit() {
       var pw = panel.clientWidth;
       var ph = panel.clientHeight;
-      scale = Math.min((pw - 2 * FIT_PAD) / size.w, (ph - 2 * FIT_PAD) / size.h, 1);
+      var sidePad = Math.min(FIT_PAD, pw * 0.04);
+      scale = Math.min((pw - 2 * sidePad) / size.w, (ph - 2 * FIT_PAD) / size.h, 1);
       scale = Math.max(scale, MIN_SCALE);
       tx = (pw - size.w * scale) / 2;
       ty = (ph - size.h * scale) / 2;

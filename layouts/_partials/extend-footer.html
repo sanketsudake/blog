@@ -1,3 +1,29 @@
+{{/* Congo 2.14 listens for keyup, which misses paste and autocomplete.
+     Reuse the theme's debounced search after its deferred bundle loads. */}}
+{{ if site.Params.enableSearch }}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const query = document.getElementById('search-query');
+      if (!query?.onkeyup) return;
+      query.addEventListener('input', query.onkeyup);
+      query.onkeyup = null;
+    });
+  </script>
+{{ end }}
+{{/* Congo hides the summary at its lg breakpoint. Reopen the contents
+     there even if the reader previously closed them on a narrow screen. */}}
+{{ if and (.Params.showTableOfContents | default site.Params.article.showTableOfContents) (in .TableOfContents "<ul") }}
+  <script>
+    (() => {
+      const contents = document.querySelector('main .toc details');
+      if (!contents) return;
+      const desktop = matchMedia('(min-width: 1024px)');
+      const sync = () => { contents.open = desktop.matches; };
+      sync();
+      desktop.addEventListener('change', sync);
+    })();
+  </script>
+{{ end }}
 {{- /* Ship the diagram-zoom lightbox (assets/js/diagram-zoom.js) only on
        pages that render mermaid diagrams — the same guard Congo's
        vendor.html uses to ship the mermaid library itself. */ -}}
