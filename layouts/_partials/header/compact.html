@@ -1,0 +1,24 @@
+<header class="site-header print:hidden">
+  {{ partial "logo.html" . }}
+  <nav aria-label="Main">
+    {{ range site.Menus.main }}
+      <a href="{{ .URL }}"
+        {{ if $.IsMenuCurrent "main" . }}aria-current="page"
+        {{ else if and .Page (.Page.IsAncestor $) }}aria-current="location"{{ end }}>
+        {{ .Name }}
+      </a>
+    {{ end }}
+  </nav>
+  {{/* Congo attaches event handlers by button ID prefix. */}}
+  <div class="site-tools">
+    {{ if site.Params.enableSearch }}
+      <button type="button" id="search-button-header" aria-label="Search" title="{{ i18n "search.open_button_title" }}">
+        {{ partial "icon.html" "search" }}
+      </button>
+    {{ end }}
+    <button type="button" id="appearance-switcher-header" aria-label="Switch light and dark mode">
+      <span class="dark:hidden" title="{{ i18n "footer.dark_appearance" }}">{{ partial "icon.html" "moon" }}</span>
+      <span class="hidden dark:inline" title="{{ i18n "footer.light_appearance" }}">{{ partial "icon.html" "sun" }}</span>
+    </button>
+  </div>
+</header>

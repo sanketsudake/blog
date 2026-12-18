@@ -1,0 +1,45 @@
+<section class="home-intro">
+  <h1>{{ .Params.greeting | default .Title }}</h1>
+  {{ with resources.Get site.Language.Params.Author.image }}
+    {{ with .Fill "424x424 Center webp q85" }}
+      <img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}"
+        alt="{{ site.Language.Params.Author.name }}" fetchpriority="high">
+    {{ end }}
+  {{ end }}
+  <div class="home-bio">{{ .Content }}</div>
+  <div class="home-social">{{ partialCached "author-links.html" . }}</div>
+</section>
+
+{{ if site.Params.homepage.showRecent }}
+  {{ $posts := where site.RegularPages "Type" "in" site.Params.mainSections }}
+  {{ with first site.Params.homepage.recentLimit $posts.ByDate.Reverse }}
+    <section class="home-section">
+      <header>
+        <h2>Recent posts</h2>
+        {{ with site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">All posts <span aria-hidden="true">→</span></a>{{ end }}
+      </header>
+      <ul>
+        {{ range . }}
+          <li>
+            <a class="home-row" href="{{ .RelPermalink }}">
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 Jan 2006" }}</time>
+              <span class="home-title">{{ .Title }}{{ if .Draft }} (Draft){{ end }}</span>
+              <span class="home-duration">{{ .ReadingTime }} min</span>
+            </a>
+          </li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ end }}
+{{ end }}
+
+{{ with site.GetPage "/books" }}
+  <section class="home-section">
+    <header><h2>{{ .Title }}</h2></header>
+    <ul>
+      {{ range .Sections.ByWeight }}
+        <li><a class="home-row" href="{{ .RelPermalink }}"><span class="home-title">{{ .Title }}</span></a></li>
+      {{ end }}
+    </ul>
+  </section>
+{{ end }}

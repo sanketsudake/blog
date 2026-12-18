@@ -28,38 +28,42 @@
     <section class="talk-gallery">
       <h2 class="talk-gallery__heading">Event Photos</h2>
       <div class="talk-gallery__grid">
-        {{ range . }}
-          {{ $img := $.Resources.GetMatch . }}
+        {{ range $index, $file := . }}
+          {{ $img := $.Resources.GetMatch $file }}
           {{ if $img }}
-            {{ $thumb := $img.Fill "280x210 smart" }}
+            {{ $thumb := $img.Fill "360x270 smart webp" }}
             {{ $full := $img.Fit "1600x1200" }}
-            <div class="talk-gallery__item">
-              <img src="{{ $thumb.Permalink }}" data-full="{{ $full.Permalink }}" alt="Event photo" loading="lazy" />
-            </div>
+            <a class="talk-gallery__item" href="{{ $full.Permalink }}">
+              <img src="{{ $thumb.Permalink }}" width="360" height="270" alt="{{ $.Params.event }}, photo {{ add $index 1 }}" loading="lazy" />
+            </a>
           {{ end }}
         {{ end }}
       </div>
     </section>
     <!-- Lightbox overlay -->
-    <div class="talk-lightbox" id="talkLightbox">
-      <button class="talk-lightbox__close" aria-label="Close">&times;</button>
-      <img class="talk-lightbox__img" src="" alt="Full size photo" />
-    </div>
+    <dialog class="talk-lightbox" id="talkLightbox" aria-label="Event photo">
+      <button class="talk-lightbox__close" aria-label="Close photo" autofocus>&times;</button>
+      <img class="talk-lightbox__img" alt="Photo from {{ $.Params.event }}" />
+    </dialog>
     <script>
       (function() {
         var lb = document.getElementById('talkLightbox');
         var lbImg = lb.querySelector('.talk-lightbox__img');
-        document.querySelectorAll('.talk-gallery__item img').forEach(function(img) {
-          img.addEventListener('click', function() {
-            lbImg.src = this.dataset.full;
-            lb.classList.add('is-active');
+        if (!lb.showModal) return;
+        document.querySelectorAll('.talk-gallery__item').forEach(function(link) {
+          link.addEventListener('click', function(event) {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            lbImg.src = link.href;
+            lbImg.alt = link.querySelector('img').alt;
+            lb.showModal();
           });
         });
         lb.addEventListener('click', function(e) {
-          if (e.target !== lbImg) {
-            lb.classList.remove('is-active');
-            lbImg.src = '';
-          }
+          if (e.target !== lbImg) lb.close();
+        });
+        lb.addEventListener('close', function() {
+          lbImg.removeAttribute('src');
         });
       })();
     </script>

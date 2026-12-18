@@ -21,9 +21,6 @@ But these files copy a **Congo module partial/layout** and patch it — after an
 - `layouts/_partials/sharing-links.html` — replaces the removed `site.Data` with `hugo.Data`.
   Remove this override when Congo updates the partial.
 - `layouts/single.html` — identical to upstream except one added line in the footer: `{{ partial "related.html" . }}` (related posts, driven by the `[related]` config in `hugo.toml` and `layouts/_partials/related.html`).
-- `layouts/_partials/recent-articles.html` — renders the homepage "Recent" list compact (title + meta only), dropping the summary and thumbnail blocks that upstream's `article-link.html` would emit.
-  Exists because `list.showSummary = true` (in `params.toml`) is global: it should enrich the `/posts/` and taxonomy lists but *not* clutter the landing page.
-  Re-diff against upstream `_partials/article-link.html`.
 - `layouts/index.json` — upstream's search index with one added filter: the `books` section is excluded (a ~43k-word book would multiply the Fuse.js index the homepage ships).
   Re-diff against upstream `index.json`.
 
@@ -161,9 +158,10 @@ For a new post, create the spec in that directory before touching `content/posts
 ## Config gotchas
 
 - Site config is split across `config/_default/{hugo.toml,languages.en.toml,menus.en.toml,module.toml,params.toml}` — there is **no** root `config.toml` (the `config.toml.bkp` at the repo root is a stale backup, not loaded).
-- `params.toml` configures the homepage as Congo's `profile` layout pointing to `assets/images/sanket_sudake.jpg`.
-  The headline/bio there is the actual home page copy.
-- Menu order is controlled by `weight` in `menus.en.toml` (Blog 10, Talks 20, About 30).
+- `params.toml` selects the compact header and the reading homepage in `layouts/_partials/`.
+  Edit the greeting and introduction in `content/_index.md`.
+  The homepage uses the author image and social links from `languages.en.toml`.
+- Menu weights in `menus.en.toml` set the order of Blog, Talks, Books, and About.
 - Custom CSS lives in `assets/css/custom.css` (Tailwind-friendly classes referenced from the talks layouts).
 
 ## Social images & reachability tooling
