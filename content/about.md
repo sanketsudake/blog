@@ -1,18 +1,21 @@
 ---
 title: "About"
+description: "Sanket Sudake is a Principal Engineer at Improving, a Fission maintainer, and the author of free books on Kubernetes internals and AI agents."
 date: 2018-07-07T19:13:17+05:30
 # Evergreen page: hide the date / word-count / reading-time meta line.
 # (Congo reads these per-page params; the old `meta: "false"` was a no-op.)
 showDate: false
 showReadingTime: false
 showWordCount: false
+showTaxonomies: false
+showAuthor: false
+sharingLinks: false
 ---
 
-## About Me
-
-I am a Principal Engineer at Improving with 11+ years of experience.
+I’m Sanket Sudake, a Principal Engineer at Improving with 11+ years of experience.
 My areas of interest are containers, Cloud and Distributed Systems.
 I am an open-source contributor and maintainer for the Fission serverless platform on Kubernetes.
+
 I wrote two free books, readable online or as a PDF: the [Kubernetes Internals Worksheet](/books/k8s-worksheet/), on Kubernetes internals for senior to principal engineers, and the [Agentic Engineering Worksheet](/books/agentic-engineering/), on building and operating AI agents from the first tool loop to production.
 
 I am a tech enthusiast and like to explore different technologies from Linux kernel to various cloud platforms.
@@ -24,13 +27,14 @@ Best way to reach me is [LinkedIn](https://www.linkedin.com/in/sanketsudake/) or
 
 ## Current
 
-### Principal Software Engineer, [Improving](https://improving.com/)
+### Principal Software Engineer, [Improving](https://www.improving.com/)
 
-- InfraCloud was acquired by Improving in April, 2025 and I am currently working as a Principal Software Engineer at Improving.
+Improving [acquired InfraCloud in April 2025](https://www.improving.com/thoughts/newsroom/infracloud-acquisition/).
+You can find my articles on [my Improving profile](https://www.improving.com/profile/sanket-sudake/).
 
 ## Previous Positions
 
-### Software Architect, [InfraCloud Technologies](https://infracloud.io)
+### Software Architect, [InfraCloud Technologies](https://www.improving.com/locations/pune/)
 
 - Joined InfraCloud as an Early founding engineer, where we were a 3-4 person team.
 - I have driven most of the partner's technical problems that involved design, implementation, as well as mentoring/helping colleagues etc.

@@ -1,3 +1,250 @@
+/* Use Congo's palette in both appearances. */
+:root {
+  --line: rgb(var(--color-neutral-200));
+  --muted: rgb(var(--color-neutral-600));
+  --accent: rgb(var(--color-primary-700));
+}
+
+:root.dark {
+  --line: rgb(var(--color-neutral-600));
+  --muted: rgb(var(--color-neutral-300));
+  --accent: rgb(var(--color-primary-300));
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media screen {
+  body.max-w-7xl {
+    padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+  }
+
+  .site-header {
+    display: flex;
+    align-items: center;
+  }
+}
+
+.site-header nav,
+.site-tools,
+.home-section header {
+  display: flex;
+  align-items: center;
+}
+
+.site-header {
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding-block: 0.8rem;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header > a {
+  margin-right: auto;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.site-header nav {
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  font-weight: 500;
+}
+
+.site-header nav a,
+.site-tools button,
+.home-social a,
+.home-section header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.site-tools button,
+.home-social a {
+  justify-content: center;
+  min-width: 2.75rem;
+  font-size: 1.35rem;
+}
+
+.site-tools button:hover,
+.home-bio a,
+.home-section header a,
+.site-header nav a[aria-current] {
+  color: var(--accent);
+}
+
+.site-header nav a:is(:hover, [aria-current]),
+.home-bio a,
+.home-section header a:hover,
+.home-row:is(:hover, :focus-visible) .home-title {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.home-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 35em) minmax(8rem, 1fr);
+  align-items: center;
+  gap: 1rem 3rem;
+}
+
+.home-intro h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+
+.home-intro img {
+  grid-area: 1 / 2 / 4;
+  height: auto;
+  width: clamp(8rem, 15vw, 13.25rem);
+  border-radius: 50%;
+  justify-self: center;
+}
+
+.home-bio {
+  color: rgb(var(--color-neutral-700));
+  font-size: clamp(1.1rem, 1.6vw, 1.3125rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.dark .home-bio {
+  color: rgb(var(--color-neutral-200));
+}
+
+.home-social {
+  margin-left: -0.625rem;
+}
+
+.home-social a {
+  color: rgb(var(--color-neutral-900));
+}
+
+.dark .home-social a {
+  color: rgb(var(--color-neutral-100));
+}
+
+.home-social a:hover {
+  color: var(--accent);
+}
+
+.home-section {
+  margin-top: clamp(2rem, 4.5vw, 4rem);
+}
+
+.home-section header {
+  min-height: 3.25rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding-bottom: 0.5rem;
+}
+
+.home-section h2 {
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.home-section header a {
+  gap: 0.3em;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.home-row {
+  display: grid;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  border-top: 1px solid var(--line);
+  padding-block: 0.9rem;
+}
+
+.home-section li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.home-row:has(time) {
+  grid-template-columns: 18% minmax(0, 1fr) auto;
+}
+
+.home-title {
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.home-row time,
+.home-duration {
+  color: var(--muted);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-row:is(:hover, :focus-visible) .home-title {
+  color: var(--accent);
+}
+
+@media (max-width: 48rem) {
+  .site-header {
+    gap: 0 0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .site-header > a {
+    font-size: 1.25rem;
+  }
+
+  .site-header nav {
+    width: 100%;
+    order: 1;
+    justify-content: space-between;
+    gap: 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .home-intro {
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem;
+  }
+
+  .home-intro img {
+    grid-row: 1;
+    width: clamp(3.5rem, 16vw, 6rem);
+  }
+
+  .home-bio,
+  .home-social,
+  .home-title {
+    grid-column: 1 / -1;
+  }
+
+  .home-row:has(time) {
+    grid-template-columns: auto 1fr;
+  }
+
+  .home-title {
+    grid-row: 1;
+  }
+
+  .home-row time,
+  .home-duration {
+    font-size: 0.875rem;
+  }
+
+  footer nav ul {
+    flex-flow: row wrap;
+    gap: 1.5rem;
+  }
+}
+
 /* ── Inline code: strip Tailwind Typography's backtick pseudo-elements ── */
 .prose code::before,
 .prose code::after {
@@ -93,7 +340,7 @@
 
 .talks-list {
   list-style: none;
-  padding: 0 0 0 0;
+  padding: 0;
   margin: 0;
   border-left: 2px solid rgba(var(--color-primary-300), 0.4);
 }
@@ -124,8 +371,8 @@
 .talks-item::before {
   content: '';
   position: absolute;
-  left: -5px;
-  top: 1.2rem;
+  left: -7px;
+  top: 1.25rem;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -141,10 +388,10 @@
 .talks-item__date {
   flex-shrink: 0;
   width: 3.2rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: rgba(var(--color-neutral-500), 1);
-  padding-top: 0.1rem;
+  color: var(--muted);
+  line-height: 1.5rem;
   text-align: right;
   white-space: nowrap;
 }
@@ -172,16 +419,18 @@
 }
 
 .talks-item__title a:hover {
-  color: rgba(var(--color-primary-500), 1);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .talks-item__event {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  color: rgba(var(--color-neutral-500), 1);
+  color: var(--muted);
   margin: 0.2rem 0 0;
 }
 
@@ -193,18 +442,11 @@
 }
 
 .talks-item__summary {
-  font-size: 0.82rem;
-  color: rgba(var(--color-neutral-500), 1);
+  max-width: 80ch;
+  font-size: 0.95rem;
+  color: var(--muted);
   line-height: 1.5;
   margin: 0.3rem 0 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.dark .talks-item__summary {
-  color: rgba(var(--color-neutral-400), 1);
 }
 
 .talks-item__thumb-link {
@@ -232,8 +474,12 @@
 
 @media (max-width: 640px) {
   .talks-item {
-    padding: 0.65rem 0 0.65rem 1.2rem;
-    gap: 0.6rem;
+    flex-direction: column;
+    padding: 1rem 0 1rem 1.2rem;
+    gap: 0.25rem;
+  }
+  .talks-item::before {
+    top: 1.5rem;
   }
   .talks-item__date {
     width: auto;
@@ -241,9 +487,6 @@
   }
   .talks-item__thumb-link {
     display: none;
-  }
-  .talks-item__summary {
-    -webkit-line-clamp: 1;
   }
   .talks-year-heading {
     font-size: 1.3rem;
@@ -297,7 +540,7 @@
 }
 
 .talk-meta__date {
-  color: rgba(var(--color-neutral-500), 1);
+  color: var(--muted);
   font-weight: 500;
 }
 
@@ -396,10 +639,12 @@
 
 /* ── Lightbox ────────────────────────────────────────────── */
 .talk-lightbox {
-  display: none;
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   background: rgba(0,0,0,0.85);
   align-items: center;
   justify-content: center;
@@ -407,7 +652,7 @@
   cursor: pointer;
 }
 
-.talk-lightbox.is-active {
+.talk-lightbox[open] {
   display: flex;
 }
 
@@ -421,9 +666,12 @@
 
 .talk-lightbox__close {
   position: absolute;
-  top: 1rem;
-  right: 1.5rem;
-  background: none;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: rgba(0,0,0,0.7);
+  border-radius: 50%;
   border: none;
   color: #fff;
   font-size: 2.5rem;
@@ -506,6 +754,59 @@
 }
 
 /* ── Long-form reading polish ────────────────────────────── */
+/* Put each year beside its first entry in Congo's grouped archive. */
+@media (min-width: 48rem) {
+  main > section:has(> h2 + hr + article) {
+    display: grid;
+    grid-template-columns: minmax(6rem, 18%) minmax(0, 46rem);
+    align-items: baseline;
+    column-gap: 1rem;
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  #main-content > section > h2:has(+ hr + article) {
+    grid-column: 1;
+    margin-top: 1.5rem;
+    color: var(--accent);
+  }
+
+  main > section > h2 + hr:has(+ article) {
+    display: none;
+  }
+
+  main > section > article.max-w-prose {
+    grid-column: 2;
+    max-width: none;
+    padding-bottom: 0.5rem;
+  }
+}
+
+main > article:has(> header.max-w-prose):not(:has(.toc)) {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+#main-content article > header h1 {
+  margin-block: 0.4rem 1rem;
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  line-height: 1.15;
+}
+
+main article > header .mb-10 {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 30rem) {
+  main article > header .text-base {
+    font-size: 0.875rem;
+  }
+}
+
+.prose .book-content > :first-child {
+  margin-top: 0;
+}
+
 /* Bump the article body to ~18px for comfortable long-form reading. Scope to
    the content column so the table-of-contents stays compact; the max-w-prose
    cap then keeps the measure around an ideal ~65 characters. */
@@ -516,11 +817,7 @@
 /* In-text links carry the brand accent (violet) rather than dim neutral —
    in dark mode they were lighter-weight than the body text, hurting scannability. */
 .prose a {
-  color: rgba(var(--color-primary-600), 1);
-}
-
-.dark .prose a {
-  color: rgba(var(--color-primary-400), 1);
+  color: var(--accent);
 }
 
 /* Soften pure-white prose text in dark mode to cut glare; headings stay bright. */
@@ -538,12 +835,8 @@
    heading TOC stacks above the content as on posts. */
 
 .book-layout {
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  padding-left: max(1.5rem, calc(50vw - 44rem));
-  padding-right: max(1.5rem, calc(50vw - 44rem));
   display: flex;
-  gap: 3rem;
+  gap: clamp(1rem, 3vw, 3rem);
   align-items: flex-start;
 }
 
@@ -553,7 +846,8 @@
 
 .book-layout__article {
   min-width: 0;
-  flex-grow: 1;
+  width: 100%;
+  max-width: 63rem;
 }
 
 /* Content measure: wider than post prose (the book carries tables and
@@ -571,10 +865,15 @@
 }
 
 @media (min-width: 1024px) {
+  .book-layout {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: max(1.5rem, calc(50vw - 44rem));
+  }
+
   .book-layout__rail {
     display: block;
     flex-shrink: 0;
-    width: 17rem;
+    width: clamp(13rem, 20vw, 17rem);
     position: sticky;
     top: 2.5rem;
     max-height: calc(100vh - 5rem);
@@ -583,9 +882,9 @@
   }
 
   .book-toc {
-    width: 17rem;
+    width: clamp(13rem, 20vw, 17rem);
     flex-shrink: 0;
-    padding-left: 2.5rem;
+    padding-left: 1.25rem;
   }
 
   .book-toc .toc {
@@ -667,9 +966,41 @@ a.book-sidebar__item:hover {
 .book-shelf {
   list-style: none;
   padding: 0;
+  display: grid;
+  gap: 2.5rem;
+}
+
+.book-shelf li {
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 55ch);
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.book-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 2rem;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.book-links a {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  padding-block: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+  .book-shelf li {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .book-cover {
+    justify-self: center;
+  }
 }
 
 .book-cover {
@@ -677,6 +1008,7 @@ a.book-sidebar__item:hover {
   display: flex;
   flex-direction: column;
   width: 13.5rem;
+  max-width: 100%;
   aspect-ratio: 3 / 4.3;
   padding: 1.4rem 1.2rem 1.2rem 1.7rem;
   border-radius: 0.3rem 0.8rem 0.8rem 0.3rem;
@@ -782,12 +1114,20 @@ a.book-sidebar__item:hover {
   display: none;
 }
 
-.rail-collapsed .book-layout__rail .book-sidebar,
-.toc-collapsed .book-toc .toc {
-  display: none;
-}
-
 @media (min-width: 1024px) {
+  .rail-collapsed .book-layout__rail .book-sidebar,
+  .toc-collapsed .book-toc .toc {
+    display: none;
+  }
+
+  .toc-collapsed .book-toc {
+    padding-left: 0;
+  }
+
+  .toc-collapsed .book-layout__article {
+    max-width: 48.25rem;
+  }
+
   .rail-collapsed .book-layout__rail,
   .toc-collapsed .book-toc {
     width: 2.25rem;
@@ -810,7 +1150,66 @@ a.book-sidebar__item:hover {
    zoom, ×/Escape/backdrop close. */
 
 .mermaid {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-top: 1.5rem;
+}
+
+.mermaid svg {
   cursor: zoom-in;
+  display: block;
+  margin: 0 auto;
+}
+
+:is(.mermaid, .diagram-zoom) {
+  --diagram-paper: rgb(var(--color-neutral));
+  --diagram-ink: rgb(var(--color-neutral-700));
+}
+
+.dark :is(.mermaid, .diagram-zoom) {
+  --diagram-paper: rgb(var(--color-neutral-800));
+  --diagram-ink: rgb(var(--color-neutral-200));
+}
+
+:is(.mermaid, .diagram-zoom) svg .edgeLabel p {
+  background: var(--diagram-paper) !important;
+  color: var(--diagram-ink) !important;
+}
+
+:is(.mermaid, .diagram-zoom) svg :is(.messageText, .loopText, .loopText tspan) {
+  fill: var(--diagram-ink) !important;
+  paint-order: stroke;
+  stroke: var(--diagram-paper) !important;
+  stroke-width: 4px;
+}
+
+:is(.mermaid, .diagram-zoom) svg marker[id$="sequencenumber"] circle {
+  fill: #475569 !important;
+}
+
+:is(.mermaid, .diagram-zoom) svg .sequenceNumber {
+  fill: white !important;
+}
+
+.diagram-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 1rem;
+  margin: 0 auto 1rem;
+  color: rgb(var(--color-neutral-700));
+  font-size: 0.85rem;
+}
+
+.diagram-expand {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dark .diagram-actions {
+  color: rgb(var(--color-neutral-200));
 }
 
 html.diagram-zoom-open {
@@ -820,8 +1219,16 @@ html.diagram-zoom-open {
 .diagram-zoom {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
   padding: 1rem;
+  background: transparent;
+}
+
+.diagram-zoom::backdrop {
   background: rgba(0, 0, 0, 0.55);
 }
 
@@ -853,6 +1260,10 @@ html.diagram-zoom-open {
 
 .diagram-zoom__stage svg {
   display: block;
+  margin: 0;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: auto;
   max-width: none !important;
 }
 
@@ -865,6 +1276,22 @@ html.diagram-zoom-open {
   gap: 0.5rem;
 }
 
+.diagram-zoom__hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: rgba(var(--color-neutral-800), 0.9);
+  color: rgb(var(--color-neutral));
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.diagram-zoom__btn[data-zoom="fit"] {
+  font-size: 0.95rem;
+}
+
 .diagram-zoom__btn {
   width: 2.25rem;
   height: 2.25rem;
@@ -875,6 +1302,13 @@ html.diagram-zoom-open {
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
+}
+
+@media (pointer: coarse), (max-width: 48rem) {
+  .diagram-zoom__btn {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .diagram-zoom__btn:hover {
@@ -912,4 +1346,92 @@ html.diagram-zoom-open {
 
 .dark .book-cta a {
   color: rgba(var(--color-primary-400), 1);
+}
+
+/* Keep long headings, terminal output and wide chapter tables in their column. */
+main :is(h1, h2, h3) {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.prose :is(.book-content, .max-w-prose) {
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.book-content table {
+  display: block;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.prose :is(h2, h3, h4) {
+  scroll-margin-top: 1.5rem;
+}
+
+.prose .toc summary {
+  padding-block: 0.6rem;
+  list-style: disclosure-closed;
+}
+
+.prose .toc a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.prose .toc a:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+@media (max-width: 1023px) {
+  .book-toc > div {
+    padding-inline-end: 0;
+  }
+
+  .prose .toc {
+    padding: 0 0 1rem;
+  }
+  .prose .toc details {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .prose .toc summary {
+    display: list-item;
+    list-style-position: inside;
+  }
+  .prose .toc details[open] summary {
+    list-style-type: disclosure-open;
+  }
+}
+
+/* Give copy controls their own space so they never obscure code. */
+.highlight .copy-button {
+  visibility: visible;
+  position: static;
+  display: block;
+  width: auto;
+  min-width: 4.5rem;
+  margin-left: auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  opacity: 1;
+}
+
+.highlight:has(.copy-button) {
+  margin-block: 1.5rem;
+}
+
+.highlight .copy-button + pre {
+  margin-top: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth {
+    scroll-behavior: auto;
+  }
+  .home-social a, .book-cover:hover, .talk-gallery__item:hover, .talks-item__thumb:hover {
+    transition: none;
+    transform: none;
+  }
 }

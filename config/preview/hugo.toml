@@ -1,0 +1,3 @@
+# Branch builds are public for review. Only production belongs in search results.
+[params]
+  robots = "noindex"

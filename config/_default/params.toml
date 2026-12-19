@@ -7,6 +7,7 @@ description = "Sanket Sudake — engineering notes on distributed systems, Kuber
 
 # Discoverability / UX
 enableSearch = true
+enableCodeCopy = true
 enableImageLazyLoading = true
 enableImageWebp = true
 mainSections = ["posts"]
@@ -17,10 +18,11 @@ mainSections = ["posts"]
 # (homepage, list pages, about). Regenerate with the generate-og-images skill (--default).
 images = ["og/default.png"]
 
-# Homepage profile layout, with recent posts surfaced beneath the bio.
-homepage.layout = "profile"
+# Site layouts use Congo's search, appearance and author link partials.
+header.layout = "compact"
+homepage.layout = "reading"
 homepage.showRecent = true
-homepage.recentLimit = 6
+homepage.recentLimit = 4
 
 # Per-post share buttons (valid options are defined by the Congo theme).
 article.sharingLinks = ["linkedin", "x-twitter", "bluesky", "reddit", "email"]
@@ -33,4 +35,4 @@ list.showBreadcrumbs = true      # crumbs on taxonomy/term/list pages too
 list.showSummary = true          # surface each post's summary in list/recent views (uses frontmatter summary)
 
 footer.showThemeAttribution = false
-footer.showAppearanceSwitcher = true
+footer.showAppearanceSwitcher = false

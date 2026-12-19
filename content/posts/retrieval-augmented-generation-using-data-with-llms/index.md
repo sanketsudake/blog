@@ -4,11 +4,13 @@ date = 2024-03-26T14:22:26+05:30
 tags = ["AI App", "retrieval-augmented-generation", "llms", "skillscout", "rag-implementation"]
 categories = []
 summary = "What is Retrieval-Augmented Generation (RAG)? Learn how to use RAG to train LLMs on specific data within the demo app for accurate and contextual responses."
-canonicalURL = "https://www.infracloud.io/blogs/retrieval-augmented-generation-using-data-with-llms/"
+canonicalURL = "https://www.improving.com/thoughts/retrieval-augmented-generation-using-data-with-llms/"
 showTableOfContents = true
+xml = false
 +++
 
-> *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/retrieval-augmented-generation-using-data-with-llms/).*
+> *This post first appeared on InfraCloud’s blog.
+> [Read it on Improving](https://www.improving.com/thoughts/retrieval-augmented-generation-using-data-with-llms/).*
 
 Large Language Models (LLM) are great at answering questions based on which they have been trained on, mostly content available in the public domain.
 However, most enterprises want to use the LLMs with their specific data.

@@ -7,22 +7,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Hugo static site for `ssudake.com` — Sanket's personal blog (technical posts on Kubernetes, distributed systems, AI infra) and a talks index.
 The Congo theme is consumed as a Hugo Module via `go.mod` (`github.com/jpanther/congo/v2`), so there is no `themes/` directory and Go is required to build.
 
-Hugo is pinned in CI to `0.157.0` and Go to `1.26.1` (`.github/workflows/publish.yml`).
+Both builds use Hugo `0.172.4` (`scripts/cloudflare-build.sh`) and Go `1.27.5` (`go.mod`).
+Update the Linux archive checksum with each Hugo upgrade.
 Match those locally if a build behaves oddly.
 
 ### Theme overrides to re-diff on Congo upgrade
 
 Most of `layouts/` is upgrade-safe (custom talks layouts, shortcodes, robots.txt, llms.txt templates, and an `rss.xml` that overrides Hugo's *embedded* template, not a Congo one).
-But three files copy a **Congo module partial/layout** and patch it — after any `hugo mod get -u`, re-diff each against the new module version (`~/Library/Caches/hugo_cache/modules/.../jpanther/congo/v2@<ver>/layouts/`) and re-apply the change:
+But these files copy a **Congo module partial/layout** and patch it — after any `hugo mod get -u`, re-diff each against the new module version (`~/Library/Caches/hugo_cache/modules/.../jpanther/congo/v2@<ver>/layouts/`) and re-apply the change:
 
-- `layouts/_partials/schema.html` — adds `image`, `BlogPosting` type, `publisher`, and a URL-form `mainEntityOfPage` to the Article JSON-LD.
-  Only the `.IsPage` block differs from upstream.
+- `layouts/_partials/head.html` and `layouts/_partials/vendor.html` use `.RelPermalink` for fingerprinted styles and scripts.
+  This keeps each Cloudflare branch and commit preview on its own hostname.
+- `layouts/_partials/schema.html` links the homepage and articles to the author’s `ProfilePage` at `/about/`.
+  Keep the article images, `BlogPosting` type, publisher, and URL-form `mainEntityOfPage`.
+- `layouts/_partials/sharing-links.html` — replaces the removed `site.Data` with `hugo.Data`.
+  It also escapes share parameters and separates the Bluesky title from its URL.
+  Check both changes and the English Bluesky label in `i18n/en.yaml` on upgrade.
 - `layouts/single.html` — identical to upstream except one added line in the footer: `{{ partial "related.html" . }}` (related posts, driven by the `[related]` config in `hugo.toml` and `layouts/_partials/related.html`).
-- `layouts/_partials/recent-articles.html` — renders the homepage "Recent" list compact (title + meta only), dropping the summary and thumbnail blocks that upstream's `article-link.html` would emit.
-  Exists because `list.showSummary = true` (in `params.toml`) is global: it should enrich the `/posts/` and taxonomy lists but *not* clutter the landing page.
-  Re-diff against upstream `_partials/article-link.html`.
 - `layouts/index.json` — upstream's search index with one added filter: the `books` section is excluded (a ~43k-word book would multiply the Fuse.js index the homepage ships).
   Re-diff against upstream `index.json`.
+- Compare `layouts/shortcodes/mermaid.html` with Congo's `layouts/_shortcodes/mermaid.html` and check `assets/js/mermaid.js` against the theme bundle.
+  The shortcode adapts the book palette and state diagram spacing.
+  The site disables automatic rendering so `assets/js/diagram-zoom.js` can call `mermaid.run` with a callback for each SVG.
 
 ## Build, serve, deploy
 
@@ -33,8 +39,11 @@ hugo mod get -u            # refresh the Congo theme module
 hugo mod tidy
 ```
 
-Deploy is automatic: pushing to `master` triggers `.github/workflows/publish.yml`, which builds with Hugo `0.157.0` and pushes the rendered site to `sanketsudake/sanketsudake.github.io@master` (CNAME `ssudake.com`) using `SYNC_BUILD_TOKEN`.
-There are no tests and no linter — `hugo` itself is the only check that needs to pass before merge.
+Cloudflare Workers builds `master` for production and other branches for preview.
+Both use `bash scripts/cloudflare-build.sh`.
+The GitHub Pages workflow is a manual fallback.
+Both builds run `scripts/check-book-links.py` on the output to verify internal links, heading IDs, and fingerprinted assets.
+Run `python3 scripts/test_book_links.py` to test the importer and link checker.
 
 ## Content layout — the conventions that matter
 
@@ -53,19 +62,27 @@ date = 2026-04-25T10:00:00+05:30
 tags = ["kubernetes", "…"]
 categories = []
 summary = "…"
-canonicalURL = "https://www.infracloud.io/blogs/<slug>/"   # only if cross-posted
+canonicalURL = "https://www.improving.com/thoughts/<slug>/"   # only for a verified external copy
 showTableOfContents = true
+xml = false   # only when the canonical URL is on another site
 +++
 ```
 
 `showTableOfContents = true` is set on every post — keep it.
 `categories` is intentionally empty across the site; tags do the categorisation work.
 
-If a post is cross-posted (most older ones are), include `canonicalURL` **and** open the body with the attribution blockquote used elsewhere:
+For cross-posts, verify the article title, byline, and canonical URL at the final destination.
+Set `canonicalURL` and `xml = false` so Congo excludes the local copy from the sitemap.
+Open the body with the attribution blockquote used elsewhere.
 
 ```markdown
-> *This post was originally published on [InfraCloud's blog](<canonical URL>).*
+> *This post first appeared on InfraCloud’s blog.
+> [Read it on Improving](<canonical URL>).*
 ```
+
+If the publisher retires the article or redirects it to a homepage, keep the original credit and remove the dead link.
+Omit `canonicalURL` and `xml` so Hugo uses the local URL and includes it in the sitemap.
+Set `rssSummaryOnly = true` on those archived cross-posts to preserve the feed excerpt.
 
 Posts originally published here (e.g. the leader-election post) omit both `canonicalURL` and the attribution blockquote.
 
@@ -90,15 +107,33 @@ The `key` is the trailing path segment of the SlideShare embed URL.
 ## Books section
 
 Two books live under `content/books/`, each **generated — never hand-edit them**: `k8s-worksheet/` (source: sibling repo `../k8s-worksheet`) and `agentic-engineering/` (source: `../agentic-engineering`).
-After a book release, re-run the import for that book:
+Make changes to chapter text, diagrams, and exercises in the source repository first.
+Keep website descriptions, navigation labels, and presentation changes in the importer or theme.
+If the website has a manuscript correction, move it to the source before you regenerate the book.
+
+After a book release, fetch the tags in its repository and update its `release` in `BOOKS` in `scripts/import-book.py`.
+Run the import for that book with Python 3.12 or later.
+The importer reads the Git tag even when the checkout contains a draft.
 
 ```bash
 python3 scripts/import-book.py --book k8s-worksheet          # add --source <path> if not a sibling checkout
 python3 scripts/import-book.py --book agentic-engineering
 ```
 
+Use `--check` to compare the committed release with the website without writing files.
+The Check book imports workflow runs both checks on pull requests that change the books or their import tools.
+
+```bash
+python3 scripts/import-book.py --book k8s-worksheet --check
+python3 scripts/import-book.py --book agentic-engineering --check
+```
+
 Per-book config (title, parts, shelf `weight`, OG card, repo/PDF URLs) is the `BOOKS` dict at the top of the script; adding a third book means a new entry there plus a card under `static/og/`.
-The script wipes and regenerates the whole section: it strips each chapter's H1 into `title`, stamps `date` from the source repo's HEAD commit and the commit hash into a front-matter comment (the answer to "which book version is the site serving"), sets `weight` for ordering, extracts `summary` from each chapter's opening, converts ` ```mermaid ` fences into the Congo `{{< mermaid >}}` shortcode (the PDF builds need raw fences, so conversion happens only here), rewrites the source's relative chapter links (`ch03.md#anchor`) into absolute `{{< relref "/books/<book>/<slug>" >}}` links (anchors pass through — Hugo's GitHub-style heading IDs match the source's linkify slugs), and runs the one-sentence-per-line formatter over the output.
+The importer builds the section in a temporary directory before replacing the generated files.
+It takes the date and commit hash from the release, uses the chapter H1 for the title, and extracts the summary from the opening.
+It adds chapter weights and converts Mermaid fences to Congo shortcodes.
+It converts chapter links to Hugo `relref` links, preserves fragments, and links other repository files to the same release on GitHub.
+It then runs the one-sentence-per-line formatter.
 Book front matter is **TOML** (the posts convention).
 Plain-text cross-references inside chapters ("Flow 8", "Chapter 10") intentionally stay plain — do not linkify them here; only links the source already carries are rewritten.
 The book `_index.md` carries `repo` and `pdf` params that drive the chapter call-to-action in `layouts/books/single.html`.
@@ -118,10 +153,17 @@ Prefer Mermaid over committed image assets when a diagram is structural (flow, s
 
 Every mermaid diagram site-wide (posts, books, talks) is click-to-zoom: a dependency-free lightbox in `assets/js/diagram-zoom.js`, shipped by `layouts/_partials/extend-footer.html` only on pages that use the mermaid shortcode (the same `HasShortcode` guard Congo's `vendor.html` uses), styled under `.diagram-zoom` in `assets/css/custom.css`.
 Wheel and pinch zoom, drag pans, +/−/× controls sit top-right, Escape/backdrop close, double-click refits.
+The Expand diagram button opens the same dialog from the keyboard.
+Use the arrow keys to pan, plus and minus to zoom, and 0 to fit the diagram.
+Wide diagrams scroll inside the article to keep 16 px labels at about 14 px or larger.
+On phones, expanded book diagrams open at natural size with the first step visible.
+Use Fit to see the full diagram.
 
 ### Mermaid theme — color nodes by semantic role
 
-Use the semantic `classDef` palette and rules in the `author-mermaid-diagram` skill — color nodes by role (leader, lease, resource, …) so flow/sequence diagrams read at a glance.
+Use the semantic `classDef` palette in the `author-mermaid-diagram` skill for flowcharts.
+Keep the book role colors in the shortcode in sync with the skill.
+For sequences, use the theme settings in `assets/js/mermaid.js`.
 Class every node once you class one.
 
 Keep code snippets in posts minimal — the existing pattern is "one canonical snippet to anchor the idea, then link to the repo for the full implementation."
@@ -156,9 +198,10 @@ For a new post, create the spec in that directory before touching `content/posts
 ## Config gotchas
 
 - Site config is split across `config/_default/{hugo.toml,languages.en.toml,menus.en.toml,module.toml,params.toml}` — there is **no** root `config.toml` (the `config.toml.bkp` at the repo root is a stale backup, not loaded).
-- `params.toml` configures the homepage as Congo's `profile` layout pointing to `assets/images/sanket_sudake.jpg`.
-  The headline/bio there is the actual home page copy.
-- Menu order is controlled by `weight` in `menus.en.toml` (Blog 10, Talks 20, About 30).
+- `params.toml` selects the compact header and the reading homepage in `layouts/_partials/`.
+  Edit the greeting and introduction in `content/_index.md`.
+  The homepage uses the author image and social links from `languages.en.toml`.
+- Menu weights in `menus.en.toml` set the order of Blog, Talks, Books, and About.
 - Custom CSS lives in `assets/css/custom.css` (Tailwind-friendly classes referenced from the talks layouts).
 
 ## Social images & reachability tooling
@@ -170,7 +213,9 @@ Python tooling runs from the gitignored `.venv/`; secrets in a gitignored `.env`
   `content/posts/_index.md` sets `[cascade] feature = "no-onpage-feature"` so the card is social-only, not an on-page hero.
   Regenerate when a title or tags change.
 - **LLM-friendliness:** `/llms.txt`, `/llms-full.txt`, and per-page markdown twins are generated via Hugo output formats — see the `add-llms-txt` skill.
-  `robots.txt` allows the major AI crawlers.
+  `robots.txt` allows search crawlers and points to the sitemap.
+  Cloudflare prepends its managed rules for training crawlers on the live domain.
+  Keep the template free of conflicting exceptions for those crawlers.
   Don't hand-edit `public/`.
 - **Audit & loop:** run the `audit-static-site` skill against `public/` (must report 0 errors); the on-demand `reachability-loop` skill ties audit + `report-site-analytics` into a measure→fix→log cycle (`docs/reachability/`).
 

@@ -4,11 +4,13 @@ date = 2024-07-24T14:22:26+05:30
 tags = ["ai-cloud", "gpu-operator", "kubernetes"]
 categories = []
 summary = "What is NVIDIA GPU Operator? Learn its installation, features, and how it manages GPU resources efficiently in Kubernetes environments to scale AI/ML workloads."
-canonicalURL = "https://www.infracloud.io/blogs/guide-to-nvidia-gpu-operator-in-kubernetes/"
+canonicalURL = "https://www.improving.com/thoughts/guide-to-nvidia-gpu-operator-in-kubernetes/"
 showTableOfContents = true
+xml = false
 +++
 
-> *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/guide-to-nvidia-gpu-operator-in-kubernetes/).
+> *This post first appeared on InfraCloud’s blog.
+> [Read it on Improving](https://www.improving.com/thoughts/guide-to-nvidia-gpu-operator-in-kubernetes/).
 > Co-authored with [Sameer Kulkarni](https://www.linkedin.com/in/sameer-kulkarni-9875773b/).*
 
 As artificial intelligence (AI) and machine learning (ML) workloads continue to grow in complexity and scale, the need for powerful and efficient computational resources becomes more critical.

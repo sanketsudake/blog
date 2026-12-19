@@ -1,5 +1,8 @@
 baseURL = "https://ssudake.com/"
-languageCode = "en"
+locale = "en"
+
+# Emit a robots.txt from layouts/robots.txt (points crawlers at the sitemap).
+enableRobotsTXT = true
 
 # Drives the related-posts block (layouts/_partials/related.html). Relatedness
 # is dominated by shared tags, lightly broken by recency.
@@ -13,9 +16,6 @@ languageCode = "en"
   [[related.indices]]
     name = "date"
     weight = 10
-
-# Emit a robots.txt from layouts/robots.txt (points crawlers at the sitemap).
-enableRobotsTXT = true
 
 # JSON output on the home page is the Fuse.js search index Congo's search box
 # reads (enableSearch in params.toml). Hugo's built-in output defaults don't
