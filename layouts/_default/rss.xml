@@ -1,7 +1,7 @@
 {{- /* OVERRIDE of Hugo's embedded _default/rss.xml.
        Adds the RSS content module so full post bodies syndicate via
-       <content:encoded>, gated to posts WITHOUT a canonicalURL (originals only)
-       so we don't republish full text of posts canonical elsewhere (InfraCloud).
+       <content:encoded>. Keep syndicated posts summary-only even if their
+       original publisher retires the article and we restore a local canonical.
        Channel/item structure mirrors Hugo's embedded template. */ -}}
 {{- $pctx := . -}}
 {{- if .IsHome -}}{{ $pctx = .Site }}{{- end -}}
@@ -43,7 +43,7 @@
       {{ with .Site.Params.author.email }}<author>{{ . }}{{ with $.Site.Params.author.name }} ({{ . }}){{ end }}</author>{{ end }}
       <guid>{{ .Permalink }}</guid>
       <description>{{ .Summary | transform.XMLEscape | safeHTML }}</description>
-      {{ if not .Params.canonicalURL }}<content:encoded>{{ printf "<![CDATA[%s]]>" .Content | safeHTML }}</content:encoded>{{ end }}
+      {{ if not (or .Params.canonicalURL .Params.rssSummaryOnly) }}<content:encoded>{{ printf "<![CDATA[%s]]>" .Content | safeHTML }}</content:encoded>{{ end }}
     </item>
     {{ end }}
   </channel>

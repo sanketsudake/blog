@@ -59,7 +59,7 @@ date = 2026-04-25T10:00:00+05:30
 tags = ["kubernetes", "…"]
 categories = []
 summary = "…"
-canonicalURL = "https://www.infracloud.io/blogs/<slug>/"   # only if cross-posted
+canonicalURL = "https://www.improving.com/thoughts/<slug>/"   # only for a verified external copy
 showTableOfContents = true
 xml = false   # only when the canonical URL is on another site
 +++
@@ -68,12 +68,18 @@ xml = false   # only when the canonical URL is on another site
 `showTableOfContents = true` is set on every post — keep it.
 `categories` is intentionally empty across the site; tags do the categorisation work.
 
-For cross-posts, set `canonicalURL` and `xml = false` so Congo excludes the local copy from the sitemap.
+For cross-posts, verify the article title, byline, and canonical URL at the final destination.
+Set `canonicalURL` and `xml = false` so Congo excludes the local copy from the sitemap.
 Open the body with the attribution blockquote used elsewhere.
 
 ```markdown
-> *This post was originally published on [InfraCloud's blog](<canonical URL>).*
+> *This post first appeared on InfraCloud’s blog.
+> [Read it on Improving](<canonical URL>).*
 ```
+
+If the publisher retires the article or redirects it to a homepage, keep the original credit and remove the dead link.
+Omit `canonicalURL` and `xml` so Hugo uses the local URL and includes it in the sitemap.
+Set `rssSummaryOnly = true` on those archived cross-posts to preserve the feed excerpt.
 
 Posts originally published here (e.g. the leader-election post) omit both `canonicalURL` and the attribution blockquote.
 

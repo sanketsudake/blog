@@ -4,12 +4,12 @@ date = 2018-05-08T14:22:26+05:30
 tags = ["virtual kubelet", "kubernetes"]
 categories = []
 summary = "The virtual kubelet is an exciting development - it brings many different hybrid services on the same platform and gets you best of all worlds."
-canonicalURL = "https://www.infracloud.io/blogs/hybrid-virtual-kubelet/"
 showTableOfContents = true
-xml = false
+rssSummaryOnly = true
 +++
 
-> *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/hybrid-virtual-kubelet/).*
+> *This post first appeared on InfraCloud’s blog in May 2018.
+> It describes Virtual Kubelet as it worked at the time.*
 
 Thanks to Harshal & [Vishal](https://twitter.com/vishal_biyani) for help with this article and the work that was done around this post.
 
@@ -33,13 +33,13 @@ Let's look at some specific kind of workloads and how they can fit in this new p
 
 ### Microservices
 
-Imagine your [microservices running on Kubernetes](https://www.infracloud.io/monolith-microservices-modernization/) on your choice of the cloud provider and the traffic spikes suddenly.
+Imagine a sudden spike in traffic to a microservice running in a [Kubernetes Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/).
 In this case, instead of creating another node, is it possible to schedule the extra load on one of container service platforms?
 Since container instances take relatively less time to start as compared to a virtual machine, the ability to respond to spikes in traffic can be much better.
 This will allow flexible and effective distribution of "bursts" in the workload and reduce the cost overall.
 
-There are of course challenges in achieving this - for example how will [networking](https://www.infracloud.io/cloud-native-networking-services/) be affected when 4 pods of a replica are running inside the Kubernetes cluster and 2 replicas in a container service platform such as ACI?
-The second challenge is [storage](https://www.infracloud.io/data-storage-consulting-services/) - any service that needs storage, and has to be distributed across disparate platforms such as [Kubernetes and a container service](https://www.infracloud.io/kubernetes-consulting-partner/), how will that work is an open topic as of now.
+How does [networking](#networking) work when four replicas run inside the Kubernetes cluster and two run on a container service such as ACI?
+If the application needs [persistent storage](/books/k8s-worksheet/storage-csi/), how can replicas on both platforms access it?
 
 ![Virtual Kubelet for microservices](vk-microservices.png)
 
@@ -74,7 +74,7 @@ It is worth noting that these limitations exist today but might be solved sooner
 
 ### Networking
 
-As of now, pods created in virtual kubelet do not share the [networking](https://www.infracloud.io/cloud-native-networking-services/) space of other kubernetes pods.
+In our tests, pods created by Virtual Kubelet did not share the [cluster network](/books/k8s-worksheet/networking-cni/) with other Kubernetes pods.
 This means pods in a virtual kubelet cannot talk to pods on other nodes and vice versa.
 A service can be created but the forwarding of packets does not happen to pods on virtual kubelet as regular nodes are on a different network compared to the virtual kubelet.
 
@@ -85,7 +85,7 @@ To expose a service out of virtual kubelet pods, a separate load balancer has to
 
 Pods running under virtual kubelet can store logs under particular CaaS provider only (Eg.
 CloudWatch for Fargate).
-Most [Kubernetes implementations](https://www.infracloud.io/kubernetes-consulting-partner/) use either Fluentd Elasticsearch Kibana or Stackdriver or similar [tooling for log aggregation](https://www.infracloud.io/observability-consulting/).
+Most [Kubernetes implementations](https://www.improving.com/expertise/applications/cloud-native-development/kubernetes-consulting-partner/) use either Fluentd Elasticsearch Kibana or Stackdriver or similar [tooling for log aggregation](https://www.improving.com/expertise/applications/cloud-native-development/observability-consulting/).
 With pods running on virtual Kubelet, there is no Fluentd agent that can run and ship logs to a desired log data store.
 Even if Fluentd (or any other log collector) is added as a sidecar, there is no communication with rest of the cluster.
 As of now, there is no way to ship logs running on CaaS backend to another service.
@@ -132,6 +132,6 @@ So _**Lesson learned: It is better to stick to compute resources for long-runnin
 Despite the shortcomings at this stage, virtual kubelet is a great project with huge potential.
 Container services are just the beginning and a lot more can be integrated in near future.
 This is the new age hybrid is exciting but more importantly valuable.
-You can [deploy microservices](https://www.infracloud.io/monolith-microservices-modernization/), functions, batch jobs while still keeping efficiency as close to 100% as possible.
+You can deploy microservices, functions, and batch jobs on the same platform.
 
 We'd love to hear your thoughts on this post — start a conversation on [LinkedIn](https://www.linkedin.com/in/sanketsudake/).

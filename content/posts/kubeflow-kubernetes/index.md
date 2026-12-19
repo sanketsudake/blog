@@ -4,16 +4,15 @@ date = 2018-05-29T14:22:26+05:30
 tags = ["kubeflow", "kubernetes"]
 categories = []
 summary = "Kubeflow is a toolkit to manage different areas of machine learning like model develop/train/deploy etc. Read the post to know why is an important milestone."
-canonicalURL = "https://www.infracloud.io/blogs/kubeflow-machine-learning-kubernetes/"
 showTableOfContents = true
-xml = false
+rssSummaryOnly = true
 +++
 
-> *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/kubeflow-machine-learning-kubernetes/).*
+> *This post first appeared on InfraCloud’s blog in May 2018.
+> It describes Kubeflow as it worked at the time.*
 
 Machine learning(ML) is being adopted by organizations of all sizes but one of the key challenges has been deploying and managing the infrastructure for machine learning workloads.
 Kubeflow launched in Kubecon US 2017 aims to solve the problem – by running machine learning on Kubernetes as the platform.
-Ever since the launch of Kubernetes, it is being adapted to different application categories ([Check the first section and image from this article](https://www.infracloud.io/blogs/machine-learning-kubernetes/)).
 
 ## Developing an ML Solution
 
@@ -36,7 +35,7 @@ Similarly, once the training is done, you need to deploy, maintain and operate t
 While one can use virtual machines for this, containers are becoming the standard way to package and deploy applications.
 Similarly, Kubernetes is becoming the defacto standard for managing and orchestrating containers at scale.
 
-Kubeflow builds on Kubernetes as a platform and uses CRDs, controllers & operators (These are some of the ways to [extend Kubernetes in a native way](https://www.infracloud.io/kubernetes-consulting-partner/), unfortunately, we will have to cover them in a separate blog post).
+Kubeflow extends Kubernetes with custom resource definitions (CRDs), [controllers](/books/k8s-worksheet/controller-fundamentals/), and operators.
 This is explained in detail in the kubeflow [job design specification for tensorflow](https://github.com/kubeflow/training-operator/blob/v0.1.0/tf_job_design_doc.md).
 Kubeflow's [tensorflow operator](https://github.com/kubeflow/training-operator) can use to train model developed using [tensorflow](https://www.tensorflow.org/), which is one of the most popular machine learning frameworks.
 However, operator support is not restricted to Tensorflow only, we also see operators are there in development for [PyTorch](https://github.com/kubeflow/pytorch-operator), [Caffe2](https://github.com/kubeflow/caffe2-operator).
@@ -54,7 +53,7 @@ Let's walk through each flow of developing an ML solution and how Kubeflow aids 
 
 Most of ML developers are familiar with the Jupyter notebook for model development.
 Kubeflow uses [Jupyter hub](https://jupyterhub.readthedocs.io/en/stable/), where  user can login through the dashboard and create notebook server for himself.
-A user can also mention kind of compute resource like CPU/[GPU](https://www.infracloud.io/build-ai-cloud/).
+Users can request CPUs or [GPUs](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) for a notebook server.
 Setting specific resources avoids potential noisy neighbour issues in case of multiple users.
 
 ### Training Model

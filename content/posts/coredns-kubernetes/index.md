@@ -4,12 +4,13 @@ date = 2021-05-05T14:22:26+05:30
 tags = ["coredns", "kubernetes", "dns", "troubleshooting"]
 categories = []
 summary = "This post highlights observability, effective configuration and troubleshooting around CoreDNS, which is the default DNS service on Kubernetes."
-canonicalURL = "https://www.infracloud.io/blogs/using-coredns-effectively-kubernetes/"
+canonicalURL = "https://www.improving.com/thoughts/using-coredns-effectively-kubernetes/"
 showTableOfContents = true
 xml = false
 +++
 
-> *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/using-coredns-effectively-kubernetes/).*
+> *This post first appeared on InfraCloud’s blog.
+> [Read it on Improving](https://www.improving.com/thoughts/using-coredns-effectively-kubernetes/).*
 
 ### Background story
 

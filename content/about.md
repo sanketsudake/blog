@@ -27,13 +27,14 @@ Best way to reach me is [LinkedIn](https://www.linkedin.com/in/sanketsudake/) or
 
 ## Current
 
-### Principal Software Engineer, [Improving](https://improving.com/)
+### Principal Software Engineer, [Improving](https://www.improving.com/)
 
-- InfraCloud was acquired by Improving in April, 2025 and I am currently working as a Principal Software Engineer at Improving.
+Improving [acquired InfraCloud in April 2025](https://www.improving.com/thoughts/newsroom/infracloud-acquisition/).
+You can find my articles on [my Improving profile](https://www.improving.com/profile/sanket-sudake/).
 
 ## Previous Positions
 
-### Software Architect, [InfraCloud Technologies](https://infracloud.io)
+### Software Architect, [InfraCloud Technologies](https://www.improving.com/locations/pune/)
 
 - Joined InfraCloud as an Early founding engineer, where we were a 3-4 person team.
 - I have driven most of the partner's technical problems that involved design, implementation, as well as mentoring/helping colleagues etc.
