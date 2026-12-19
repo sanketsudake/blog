@@ -156,6 +156,8 @@ Wheel and pinch zoom, drag pans, +/−/× controls sit top-right, Escape/backdro
 The Expand diagram button opens the same dialog from the keyboard.
 Use the arrow keys to pan, plus and minus to zoom, and 0 to fit the diagram.
 Wide diagrams scroll inside the article to keep 16 px labels at about 14 px or larger.
+On phones, expanded book diagrams open at natural size with the first step visible.
+Use Fit to see the full diagram.
 
 ### Mermaid theme — color nodes by semantic role
 

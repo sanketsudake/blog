@@ -21,6 +21,7 @@
 
   function openZoom(svg, trigger) {
     var size = svgSize(svg);
+    var book = svg.closest('.book-content');
 
     var overlay = document.createElement('dialog');
     overlay.className = 'diagram-zoom';
@@ -28,14 +29,17 @@
     overlay.innerHTML =
       '<div class="diagram-zoom__panel">' +
       '<div class="diagram-zoom__stage"></div>' +
+      '<span class="diagram-zoom__hint" hidden>Drag to pan</span>' +
       '<div class="diagram-zoom__controls">' +
       '<button class="diagram-zoom__btn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>' +
       '<button class="diagram-zoom__btn" data-zoom="out" aria-label="Zoom out" title="Zoom out">&minus;</button>' +
-      '<button class="diagram-zoom__btn" data-zoom="fit" aria-label="Fit diagram" title="Fit diagram">⛶</button>' +
+      '<button class="diagram-zoom__btn" data-zoom="fit" aria-label="Fit whole diagram" title="Fit whole diagram">Fit</button>' +
       '<button class="diagram-zoom__btn" data-zoom="close" aria-label="Close" title="Close">&times;</button>' +
       '</div></div>';
     var panel = overlay.firstChild;
     var stage = panel.querySelector('.diagram-zoom__stage');
+    var hint = panel.querySelector('.diagram-zoom__hint');
+    var controls = panel.querySelector('.diagram-zoom__controls');
 
     // Move the SVG so that marker and accessibility IDs remain unique.
     var placeholder = document.createElement('div');
@@ -54,6 +58,7 @@
     var ty = 0;
 
     function apply() {
+      hint.hidden = true;
       stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
     }
 
@@ -62,11 +67,35 @@
       var pw = panel.clientWidth;
       var ph = panel.clientHeight;
       var sidePad = Math.min(FIT_PAD, pw * 0.04);
-      var verticalPad = Math.min(FIT_PAD, ph * 0.25);
+      var verticalPad = Math.min(Math.max(FIT_PAD, controls.offsetTop + controls.offsetHeight + 4), ph * 0.25);
       scale = Math.min((pw - 2 * sidePad) / size.w, (ph - 2 * verticalPad) / size.h, 1.5);
       tx = (pw - size.w * scale) / 2;
       ty = (ph - size.h * scale) / 2;
       apply();
+    }
+
+    // On a phone, fitting a whole sequence can shrink text to a few pixels.
+    // Keep book labels at natural size and start at the first step.
+    function readFirstStep() {
+      var width = panel.clientWidth;
+      var height = panel.clientHeight;
+      var top = controls.offsetTop + controls.offsetHeight + 12;
+      var first = svg.querySelector('.messageText') || svg.querySelector('.nodes .node');
+      tx = (width - size.w) / 2;
+      ty = Math.max(top, (height - size.h) / 2);
+      if (first) {
+        var bounds = first.getBoundingClientRect();
+        var origin = svg.getBoundingClientRect();
+        if (size.w > width) {
+          var center = bounds.left - origin.left + bounds.width / 2;
+          tx = Math.min(12, Math.max(width - size.w - 12, width / 2 - center));
+        }
+        if (ty + bounds.bottom - origin.top > height - 12) {
+          ty = top - (bounds.top - origin.top);
+        }
+      }
+      apply();
+      hint.hidden = size.w <= width && size.h + top <= height;
     }
 
     // Zoom keeping the panel-relative point (px, py) fixed on screen.
@@ -175,7 +204,11 @@
     overlay.addEventListener('keydown', onKey);
     window.addEventListener('resize', fit);
 
-    fit();
+    if (book && matchMedia('(max-width: 48rem), (pointer: coarse) and (max-height: 32rem)').matches) {
+      readFirstStep();
+    } else {
+      fit();
+    }
   }
 
   function prepare(id) {
