@@ -1,5 +1,6 @@
 ---
 title: "About"
+description: "Sanket Sudake is a Principal Engineer at Improving, a Fission maintainer, and the author of free books on Kubernetes internals and AI agents."
 date: 2018-07-07T19:13:17+05:30
 # Evergreen page: hide the date / word-count / reading-time meta line.
 # (Congo reads these per-page params; the old `meta: "false"` was a no-op.)
@@ -11,7 +12,7 @@ showAuthor: false
 sharingLinks: false
 ---
 
-I am a Principal Engineer at Improving with 11+ years of experience.
+I’m Sanket Sudake, a Principal Engineer at Improving with 11+ years of experience.
 My areas of interest are containers, Cloud and Distributed Systems.
 I am an open-source contributor and maintainer for the Fission serverless platform on Kubernetes.
 

@@ -1,12 +1,7 @@
 {{- /* OVERRIDE of congo v2.14.0 layouts/_partials/schema.html.
-       Changes vs. upstream are confined to the `.IsPage` Article block:
-         - @type is BlogPosting for posts (Article for talks/other)
-         - adds an absolute `image` (feature.png for post bundles, images[] for talks, site fallback)
-         - adds a `publisher` (Person)
-         - mainEntityOfPage is a proper WebPage @id, not the string "true"
-       The IsHome WebSite block and the BreadcrumbList block are kept byte-identical
-       to upstream — re-diff this file against the module on every `hugo mod get -u`.
-       See CLAUDE.md "Theme overrides to re-diff on Congo upgrade". */ -}}
+       The homepage and articles identify the author by the About profile URL.
+       Keep the site's image fallback, BlogPosting, ProfilePage and breadcrumbs
+       when comparing with the module on upgrade. */ -}}
 {{- define "partials/inline/breadcrumbData" -}}
   {{- $scratchCtx := .scratch -}}
   {{- with .parent }}
@@ -22,6 +17,12 @@
   {{- end }}
 {{- end -}}
 
+{{- $profile := site.GetPage "/about" -}}
+{{- $person := dict "@type" "Person" "name" site.Language.Params.Author.name
+      "url" $profile.Permalink "@id" (printf "%s#person" $profile.Permalink) -}}
+{{- with resources.Get site.Language.Params.Author.image -}}
+  {{- $person = merge $person (dict "image" .Permalink) -}}
+{{- end -}}
 {{ if .IsHome -}}
   <script type="application/ld+json">
   {
@@ -33,13 +34,24 @@
     {{ with .Site.Language.Locale }}"inLanguage": "{{ . }}",{{ end }}
     "url": "{{ (site.GetPage "/").Permalink | safeURL }}",
     {{ with .Site.Params.keywords }}"keywords": {{ . }},{{ end }}
-    "publisher" : {
-      "@type": "Person",
-      "name": "{{ .Site.Language.Params.Author.name | safeJS }}"
-    }
+    "publisher": {{ $person }}
   }
   </script>
 {{ else if .IsPage }}
+  {{ if eq . $profile }}
+    {{- $links := slice -}}
+    {{- range site.Language.Params.Author.links -}}
+      {{- range . -}}{{- $links = $links | append . -}}{{- end -}}
+    {{- end -}}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": {{ .Permalink }},
+      "mainEntity": {{ merge $person (dict "description" .Description "sameAs" $links) }}
+    }
+    </script>
+  {{ else }}
   {{- $iso8601 := "2006-01-02T15:04:05-07:00" -}}
   {{- /* Resolve an absolute social/feature image, mirroring Hugo's opengraph lookup:
          talk frontmatter images[] first, then a post bundle *feature* resource, then the site fallback. */ -}}
@@ -47,8 +59,6 @@
   {{- with .Params.images -}}{{- $img = (index . 0) | absURL -}}{{- end -}}
   {{- if not $img -}}{{- with .Resources.GetMatch "*feature*" -}}{{- $img = .Permalink -}}{{- end -}}{{- end -}}
   {{- if not $img -}}{{- with site.Params.images -}}{{- $img = (index . 0) | absURL -}}{{- end -}}{{- end -}}
-  {{- $authorImg := "" -}}
-  {{- with resources.Get site.Language.Params.Author.image -}}{{- $authorImg = .Permalink -}}{{- end -}}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,20 +66,12 @@
     "articleSection": "{{ (site.GetPage .Section).Title | safeJS }}",
     "name": "{{ .Title | safeJS }}",
     "headline": "{{ .Title | safeJS }}",
-    {{ with .Description }}"description": "{{ . | safeJS }}",{{ end }}
-    {{ with .Summary }}"abstract": "{{ . | safeJS }}",{{ end }}
+    {{ with .Description | default .Summary }}"description": {{ . | plainify | htmlUnescape }},{{ end }}
     {{ with $img }}"image": "{{ . }}",{{ end }}
     {{ with .Site.Language.Locale }}"inLanguage": "{{ . }}",{{ end }}
     "url" : "{{ .Permalink }}",
-    "author" : {
-      "@type": "Person",
-      "name": "{{ .Site.Language.Params.Author.name | safeJS }}"
-    },
-    "publisher" : {
-      "@type": "Person",
-      "name": "{{ .Site.Language.Params.Author.name | safeJS }}"{{ with $authorImg }},
-      "image": "{{ . }}"{{ end }}
-    },
+    "author": {{ $person }},
+    "publisher": {{ $person }},
     {{ with .PublishDate }}"copyrightYear": "{{ .Format "2006" }}",{{ end }}
     {{ with .Date }}"dateCreated": "{{ .Format $iso8601 }}",{{ end }}
     {{ with .PublishDate }}"datePublished": "{{ .Format $iso8601 }}",{{ end }}
@@ -81,9 +83,10 @@
     {{ with .Params.tags }}"keywords": {{ . }},{{ end }}
     {{ end }}
     "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ .Permalink }}" },
-    "wordCount": "{{ .WordCount }}"
+    "wordCount": {{ .WordCount }}
   }
   </script> {{- /* Source: https://bullaki.com/projects/web-design/seo-with-hugo-5-breadcrumbs/ */}}
+  {{ end }}
   {{- $scratch := newScratch -}}
   {{- $scratch.Set "count" 1 -}}
   {{ partial "inline/breadcrumbData" (dict "scratch" $scratch "parent" .Parent) }}
