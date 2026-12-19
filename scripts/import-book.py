@@ -30,6 +30,10 @@ BLOG_ROOT = Path(__file__).resolve().parent.parent
 BOOKS = {
     "k8s-worksheet": {
         "title": "Kubernetes Internals Worksheet",
+        "description": (
+            "Learn Kubernetes internals by tracing 30 flows from the API server to the kubelet. "
+            "Read the free book online or download the PDF with diagrams and interview questions."
+        ),
         "weight": 1,
         "chapters": 12,
         "parts": [
@@ -55,6 +59,10 @@ BOOKS = {
     },
     "agentic-engineering": {
         "title": "Agentic Engineering Worksheet",
+        "description": (
+            "Build and operate AI agents with 35 worked examples covering tool use, memory, "
+            "retrieval, evals, and guardrails. Read the free book online or download the PDF."
+        ),
         "weight": 2,
         "chapters": 14,
         "parts": [
@@ -202,6 +210,7 @@ def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: s
         f"date = {date}",
         f"weight = {cfg['weight']}",
         f"summary = {toml_str(cfg['summary'])}",
+        f"description = {toml_str(cfg['description'])}",
         f"images = [{toml_str(cfg['image'])}]",
         f"repo = {toml_str(cfg['repo'])}",
         f"pdf = {toml_str(cfg['pdf'])}",

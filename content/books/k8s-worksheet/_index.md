@@ -4,6 +4,7 @@ title = "Kubernetes Internals Worksheet"
 date = 2026-09-04T18:14:33+05:30
 weight = 1
 summary = "A flow-first Kubernetes internals book for senior, staff, and principal engineers — 30 end-to-end flows, sequence diagrams, failure modes, and tiered interview questions with model answers."
+description = "Learn Kubernetes internals by tracing 30 flows from the API server to the kubelet. Read the free book online or download the PDF with diagrams and interview questions."
 images = ["og/k8s-worksheet-book.png"]
 repo = "https://github.com/sanketsudake/k8s-worksheet"
 pdf = "https://github.com/sanketsudake/k8s-worksheet/releases/latest/download/kubernetes-internals-worksheet.pdf"

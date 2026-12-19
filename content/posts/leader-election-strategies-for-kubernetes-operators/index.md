@@ -1,9 +1,10 @@
 +++
 title = "Leader Election Strategies for Scaling Kubernetes Operators"
 date = 2026-04-25T10:00:00+05:30
+lastmod = 2026-12-19T11:46:00+05:30
 tags = ["kubernetes", "operators", "leader-election", "controller-runtime", "go"]
 categories = []
-summary = "Why scaling Kubernetes operators needs coordination between replicas — and three lease-based leader-election strategies that fix what horizontal scale breaks."
+summary = "Compare three Kubernetes leader election strategies for operators using Leases. See when to use active-passive failover, sharding, or StatefulSet identity."
 showTableOfContents = true
 +++
 
@@ -14,9 +15,10 @@ Operators are easy to deploy as one replica and surprisingly hard to scale safel
 The moment you go from a single replica to many, you have introduced a coordination problem that the controller pattern does not solve for you.
 The instinctive `kubectl scale --replicas=3` will often make things worse before it makes them better.
 
-This post is a tour of the three coordination strategies we built around the Kubernetes Lease for operators: when each one applies, how they sit on top of the same Kubernetes primitive, and how to see them in action on a Kubernetes cluster.
-
-We will start with the failure modes that scaling forces you to think about, look at why a single shared primitive (the Kubernetes Lease) is enough to express three very different coordination patterns, and finish with a hands-on walkthrough.
+For failover, use one shared Lease and let a single replica reconcile all objects.
+If one replica can’t keep up, split the work across multiple Leases.
+If the operator needs a stable identity across restarts, use a StatefulSet.
+The [strategy comparison](#picking-a-strategy) shows the trade-offs.
 
 ## When one operator replica falls short
 

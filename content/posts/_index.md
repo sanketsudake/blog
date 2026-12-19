@@ -1,5 +1,6 @@
 +++
 title = "Posts"
+description = "Engineering articles by Sanket Sudake on Kubernetes operators, leader election, CoreDNS, GPU workloads, and retrieval-augmented generation."
 
 # Each post bundle ships a feature.png — a social-share (OG) card with the title
 # baked in, used only for og:image / Twitter cards. Suppress Congo's on-page

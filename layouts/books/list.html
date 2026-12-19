@@ -7,6 +7,9 @@
 {{ define "main" }}
   <header>
     <h1 class="mt-0 text-4xl font-extrabold text-neutral-900 dark:text-neutral">{{ .Title }}</h1>
+    {{ with .Description }}
+      <p class="prose mt-4 dark:prose-invert">{{ . }}</p>
+    {{ end }}
     {{ with .Params.pdf }}
       <p class="book-links"><a href="{{ . }}">Download PDF</a></p>
     {{ end }}

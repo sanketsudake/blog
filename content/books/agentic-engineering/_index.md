@@ -4,6 +4,7 @@ title = "Agentic Engineering Worksheet"
 date = 2026-09-01T21:45:00+05:30
 weight = 2
 summary = "A trace-first handbook on building and operating AI agents — the agent loop, context engineering, tools and MCP, memory, retrieval, coding-agent harnesses, multi-agent systems, evals, guardrails, and production ops, with 35 end-to-end traces, labs, and per-level exams."
+description = "Build and operate AI agents with 35 worked examples covering tool use, memory, retrieval, evals, and guardrails. Read the free book online or download the PDF."
 images = ["og/agentic-engineering-book.png"]
 repo = "https://github.com/sanketsudake/agentic-engineering"
 pdf = "https://github.com/sanketsudake/agentic-engineering/releases/latest/download/agentic-engineering-worksheet.pdf"
