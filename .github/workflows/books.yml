@@ -1,0 +1,29 @@
+name: Check book imports
+
+on:
+  pull_request:
+    paths:
+      - content/books/**
+      - scripts/*book*.py
+      - scripts/md-one-sentence-per-line.py
+      - .github/workflows/books.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the importer and link checker
+        run: python3 scripts/test_book_links.py
+      - name: Compare both books with their source releases
+        run: |
+          for book in agentic-engineering k8s-worksheet; do
+            git clone --bare "https://github.com/sanketsudake/$book.git" "$RUNNER_TEMP/$book"
+            python3 scripts/import-book.py --book "$book" --source "$RUNNER_TEMP/$book" --check
+          done

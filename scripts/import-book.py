@@ -11,17 +11,23 @@ Everything under content/books/<book>/ is generated — never hand-edit;
 re-run this script after a book release instead:
 
     python3 scripts/import-book.py --book k8s-worksheet [--source ../k8s-worksheet]
-    python3 scripts/import-book.py --book agentic-engineering [--source ../agentic-engineering]
+    python3 scripts/import-book.py --book agentic-engineering --check
+
+Set the release in BOOKS first. The checkout can stay on any branch.
 
 To add a book, add an entry to BOOKS below and a branded card under static/og/.
 """
 
 import argparse
+import io
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
 
 BLOG_ROOT = Path(__file__).resolve().parent.parent
 
@@ -29,6 +35,7 @@ BLOG_ROOT = Path(__file__).resolve().parent.parent
 # ride at the end as chapter `chapters + 1`.
 BOOKS = {
     "k8s-worksheet": {
+        "release": "v0.4.0",
         "title": "Kubernetes Internals Worksheet",
         "description": (
             "Learn Kubernetes internals by tracing 30 flows from the API server to the kubelet. "
@@ -58,6 +65,7 @@ BOOKS = {
         "pdf": "https://github.com/sanketsudake/k8s-worksheet/releases/latest/download/kubernetes-internals-worksheet.pdf",
     },
     "agentic-engineering": {
+        "release": "v1.3.1",
         "title": "Agentic Engineering Worksheet",
         "description": (
             "Build and operate AI agents with 35 worked examples covering tool use, memory, "
@@ -123,27 +131,53 @@ def convert_mermaid(lines: list[str]) -> list[str]:
     return out
 
 
-LINK_RE = re.compile(r"\]\((ch\d{2}|appendices)\.md(#[^)\s]+)?\)")
+# Read link destinations after the label. An inline code span can itself contain
+# a link example, so consume it before looking for link syntax on that line.
+LINK_RE = re.compile(
+    r"(?P<ticks>`+).*?(?P=ticks)"
+    r'|(?P<prefix>\]\(\s*|^ {0,3}\[[^\]]+\]:[ \t]+)'
+    r'(?P<dest><[^>\n]+>|(?:[^()<>\s]|\([^()\s]*\))+)'
+)
 
 
 def rewrite_links(body: str, book: str, slug_by_file: dict[str, str], path: Path) -> str:
-    """Rewrite the source's relative chapter links to absolute Hugo relrefs.
+    """Send chapter links to Hugo and other source files to the book repository."""
+    root = path.parent.parent.resolve()
 
-    `[text](ch03.md#anchor)` becomes `[text]({{< relref "/books/<book>/<slug>" >}}#anchor)`.
-    Anchors pass through unchanged: Hugo's default (GitHub-style) heading IDs
-    match the slugs the source repo's linkify step emits. Fenced code is skipped.
-    """
-    def repl(m: re.Match) -> str:
-        target = slug_by_file.get(m.group(1))
-        if target is None:
-            sys.exit(f"error: {path}: link to unknown chapter file {m.group(1)}.md")
-        return f']({{{{< relref "/books/{book}/{target}" >}}}}{m.group(2) or ""})'
+    def replace(m: re.Match) -> str:
+        raw = m["dest"]
+        if raw is None:
+            return m[0]
+        url = urlsplit(raw.strip("<>"))
+        if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
+            return m[0]
+        target = (path.parent / unquote(url.path)).resolve()
+        if not target.is_relative_to(root) or not target.exists():
+            raise ValueError(f"{path}: missing repository target {raw}")
+        suffix = ("?" + url.query if url.query else "") + ("#" + url.fragment if url.fragment else "")
+        if target.parent == path.parent.resolve() and target.suffix == ".md" and target.stem in slug_by_file:
+            slug = slug_by_file[target.stem]
+            dest = f'{{{{< relref "/books/{book}/{slug}" >}}}}'
+        else:
+            kind = "tree" if target.is_dir() else "blob"
+            name = quote(target.relative_to(root).as_posix(), safe="/")
+            cfg = BOOKS[book]
+            dest = f"{cfg['repo']}/{kind}/{cfg['release']}/{name}"
+        return m["prefix"] + dest + suffix
 
-    out, fence = [], False
+    out, fence = [], None
     for line in body.split("\n"):
-        if line.strip().startswith("```"):
-            fence = not fence
-        out.append(line if fence else LINK_RE.sub(repl, line))
+        stripped = line.strip()
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if fence is not None:
+            out.append(line)
+            if stripped == fence or (marker and marker[1].startswith(fence) and stripped == marker[1]):
+                fence = None
+        elif marker or stripped == "{{< mermaid >}}":
+            fence = marker[1] if marker else "{{< /mermaid >}}"
+            out.append(line)
+        else:
+            out.append(LINK_RE.sub(replace, line))
     return "\n".join(out)
 
 
@@ -230,25 +264,8 @@ def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: s
     return f"{fm}\n\n{chr(10).join(toc)}\n"
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--book", required=True, choices=sorted(BOOKS),
-                    help="which book to import (its slug under /books/)")
-    ap.add_argument("--source", help="path to the book's checkout "
-                                     "(default: ../<book> next to this repo)")
-    args = ap.parse_args()
-    book, cfg = args.book, BOOKS[args.book]
-    src = Path(args.source or (BLOG_ROOT.parent / book)).resolve()
-    if not (src / "chapters").is_dir():
-        sys.exit(f"error: {src} has no chapters/ directory")
-    out_dir = BLOG_ROOT / "content" / "books" / book
-
-    commit = subprocess.check_output(
-        ["git", "-C", str(src), "rev-parse", "--short", "HEAD"], text=True).strip()
-    date = subprocess.check_output(
-        ["git", "-C", str(src), "log", "-1", "--format=%cI"], text=True).strip()
-
+def generate(book: str, src: Path, out_dir: Path, commit: str, date: str) -> None:
+    cfg = BOOKS[book]
     n_app = cfg["chapters"] + 1
     files = [(src / "chapters" / f"ch{n:02d}.md", n) for n in range(1, n_app)]
     files.append((src / "chapters" / "appendices.md", n_app))
@@ -259,8 +276,6 @@ def main() -> None:
     if missing:
         sys.exit(f"error: chapters {missing} are not assigned to a part in BOOKS[{book!r}]")
 
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
 
     written = []
@@ -293,8 +308,57 @@ def main() -> None:
 
     subprocess.check_call(
         [sys.executable, str(BLOG_ROOT / "scripts" / "md-one-sentence-per-line.py"),
-         *map(str, written)])
-    print(f"imported {len(chapters)} chapters from {book}@{commit} into {out_dir}")
+         *map(str, written)], stdout=subprocess.DEVNULL)
+
+
+def differences(expected: Path, actual: Path) -> list[Path]:
+    def files(root):
+        return {p.relative_to(root) for p in root.rglob("*") if p.is_file()}
+
+    new, old = files(expected), files(actual)
+    changed = {p for p in new & old if (expected / p).read_bytes() != (actual / p).read_bytes()}
+    return sorted(changed | (new ^ old))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--book", required=True, choices=sorted(BOOKS))
+    ap.add_argument("--source", help="book repository (default: ../<book>)")
+    ap.add_argument("--check", action="store_true", help="compare without writing the book")
+    args = ap.parse_args()
+    book = args.book
+    release = BOOKS[book]["release"]
+    repo = Path(args.source or (BLOG_ROOT.parent / book)).resolve()
+    git = ["git", "-C", str(repo)]
+    ref = f"refs/tags/{release}^{{commit}}"
+    try:
+        revision, date = subprocess.check_output(
+            git + ["show", "-s", "--format=%H %cI", ref], text=True).split()
+    except subprocess.CalledProcessError:
+        sys.exit(f"Cannot read {book}@{release} in {repo}. Fetch the release tags first.")
+
+    # Read the exact release even if the sibling checkout contains draft edits.
+    dest = BLOG_ROOT / "content" / "books" / book
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "source"
+        out = Path(tmp) / book
+        data = subprocess.check_output(git + ["archive", "--format=tar", revision])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            archive.extractall(src, filter="data")
+        generate(book, src, out, revision[:7], date)
+        changes = differences(out, dest)
+        if not changes:
+            print(f"{book} matches {release} ({revision[:7]}).")
+            return
+        if args.check:
+            for path in changes:
+                print(f"Out of sync: {dest / path}", file=sys.stderr)
+            sys.exit(f"Check the source edits before running scripts/import-book.py --book {book}.")
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(out, dest)
+        print(f"Imported {book}@{release} ({revision[:7]}) into {dest}.")
 
 
 if __name__ == "__main__":

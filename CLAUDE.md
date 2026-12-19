@@ -40,7 +40,8 @@ hugo mod tidy
 Cloudflare Workers builds `master` for production and other branches for preview.
 Both use `bash scripts/cloudflare-build.sh`.
 The GitHub Pages workflow is a manual fallback.
-There are no tests and no linter — `hugo` itself is the only check that needs to pass before merge.
+Both builds run `scripts/check-book-links.py` on the output to verify internal links, heading IDs, and fingerprinted assets.
+Run `python3 scripts/test_book_links.py` to test the importer and link checker.
 
 ## Content layout — the conventions that matter
 
@@ -104,15 +105,33 @@ The `key` is the trailing path segment of the SlideShare embed URL.
 ## Books section
 
 Two books live under `content/books/`, each **generated — never hand-edit them**: `k8s-worksheet/` (source: sibling repo `../k8s-worksheet`) and `agentic-engineering/` (source: `../agentic-engineering`).
-After a book release, re-run the import for that book:
+Make changes to chapter text, diagrams, and exercises in the source repository first.
+Keep website descriptions, navigation labels, and presentation changes in the importer or theme.
+If the website has a manuscript correction, move it to the source before you regenerate the book.
+
+After a book release, fetch the tags in its repository and update its `release` in `BOOKS` in `scripts/import-book.py`.
+Run the import for that book with Python 3.12 or later.
+The importer reads the Git tag even when the checkout contains a draft.
 
 ```bash
 python3 scripts/import-book.py --book k8s-worksheet          # add --source <path> if not a sibling checkout
 python3 scripts/import-book.py --book agentic-engineering
 ```
 
+Use `--check` to compare the committed release with the website without writing files.
+The Check book imports workflow runs both checks on pull requests that change the books or their import tools.
+
+```bash
+python3 scripts/import-book.py --book k8s-worksheet --check
+python3 scripts/import-book.py --book agentic-engineering --check
+```
+
 Per-book config (title, parts, shelf `weight`, OG card, repo/PDF URLs) is the `BOOKS` dict at the top of the script; adding a third book means a new entry there plus a card under `static/og/`.
-The script wipes and regenerates the whole section: it strips each chapter's H1 into `title`, stamps `date` from the source repo's HEAD commit and the commit hash into a front-matter comment (the answer to "which book version is the site serving"), sets `weight` for ordering, extracts `summary` from each chapter's opening, converts ` ```mermaid ` fences into the Congo `{{< mermaid >}}` shortcode (the PDF builds need raw fences, so conversion happens only here), rewrites the source's relative chapter links (`ch03.md#anchor`) into absolute `{{< relref "/books/<book>/<slug>" >}}` links (anchors pass through — Hugo's GitHub-style heading IDs match the source's linkify slugs), and runs the one-sentence-per-line formatter over the output.
+The importer builds the section in a temporary directory before replacing the generated files.
+It takes the date and commit hash from the release, uses the chapter H1 for the title, and extracts the summary from the opening.
+It adds chapter weights and converts Mermaid fences to Congo shortcodes.
+It converts chapter links to Hugo `relref` links, preserves fragments, and links other repository files to the same release on GitHub.
+It then runs the one-sentence-per-line formatter.
 Book front matter is **TOML** (the posts convention).
 Plain-text cross-references inside chapters ("Flow 8", "Chapter 10") intentionally stay plain — do not linkify them here; only links the source already carries are rewritten.
 The book `_index.md` carries `repo` and `pdf` params that drive the chapter call-to-action in `layouts/books/single.html`.
