@@ -29,15 +29,20 @@ PRODUCTION_BRANCH="master"
 WORKER_NAME="ssudake-blog"
 ACCOUNT_SUBDOMAIN="sanketsudake"
 
+# The Workers build image installs tools before this command runs. Use the
+# versions in this checkout even when the image has different defaults.
+go_version=$(awk '$1 == "go" {print $2; exit}' go.mod)
+export GOTOOLCHAIN="go${go_version:?Missing go directive in go.mod}"
+go version
+
 # Workers and the manual Pages build both use Linux x86-64 runners.
-# Keep previews working even when the dashboard still selects an older Hugo.
-version=0.172.3
-if [[ "$(uname -sm)" == "Linux x86_64" && "$(hugo version 2>/dev/null || true)" != "hugo v${version}"* ]]; then
+version=0.172.4
+if [[ "$(uname -sm)" == "Linux x86_64" && "$(hugo version 2>/dev/null || true)" != "hugo v${version}"[-+\ ]* ]]; then
     tools=$(mktemp -d)
     trap 'rm -rf "$tools"' EXIT
     archive="hugo_${version}_linux-amd64.tar.gz"
     curl -fsSL --retry 3 "https://github.com/gohugoio/hugo/releases/download/v$version/$archive" -o "$tools/$archive"
-    echo "b05a8b1bb32e36b4e87e83b9f3ea26ccb1376c52385b9e9b919ddcf4832ad57f  $tools/$archive" | sha256sum -c -
+    echo "e7a5c3373338eea0dad89f13a612ea2885cf60b25d72f33ce772f4a6f9a82a14  $tools/$archive" | sha256sum -c -
     tar -xzf "$tools/$archive" -C "$tools" hugo
     export PATH="$tools:$PATH"
 fi

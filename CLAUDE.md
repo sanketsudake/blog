@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Hugo static site for `ssudake.com` — Sanket's personal blog (technical posts on Kubernetes, distributed systems, AI infra) and a talks index.
 The Congo theme is consumed as a Hugo Module via `go.mod` (`github.com/jpanther/congo/v2`), so there is no `themes/` directory and Go is required to build.
 
-Both builds use Hugo `0.172.3` (`scripts/cloudflare-build.sh`) and Go `1.27.5` (`go.mod`).
+Both builds use Hugo `0.172.4` (`scripts/cloudflare-build.sh`) and Go `1.27.5` (`go.mod`).
 Update the Linux archive checksum with each Hugo upgrade.
 Match those locally if a build behaves oddly.
 

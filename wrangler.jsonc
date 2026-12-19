@@ -21,13 +21,10 @@
 //   ssudake.com into preview HTML and SRI fails on the cross-origin
 //   asset fetch. See scripts/cloudflare-build.sh for the full rationale.
 //
-// Build environment variables (set under Settings -> Build -> Variables
-// for both Production and Preview):
-//
-//   HUGO_VERSION = 0.172.3   // matches scripts/cloudflare-build.sh
-//   GO_VERSION   = 1.27.5    // Congo theme is a Hugo Module (go.mod),
-//                            // so the build container needs Go to run
-//                            // `hugo mod get`
+// Workers Builds selects its initial tools before it reads Wrangler settings.
+// GO_VERSION and HUGO_VERSION are dashboard build variables, not runtime vars.
+// The build script selects Go from go.mod and checks its pinned Hugo release.
+// If a dashboard tool fails to install, the script cannot start.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ssudake-blog",
