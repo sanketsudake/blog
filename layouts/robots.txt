@@ -1,20 +1,12 @@
-# AI / LLM crawlers — explicitly allowed for reach and citation.
-User-agent: GPTBot
-Allow: /
-
+# Cloudflare prepends its training crawler policy in production.
+# Keep search and user-requested retrieval separate from that policy.
 User-agent: ChatGPT-User
 Allow: /
 
 User-agent: OAI-SearchBot
 Allow: /
 
-User-agent: ClaudeBot
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
 Allow: /
 
 User-agent: *

@@ -184,7 +184,9 @@ Python tooling runs from the gitignored `.venv/`; secrets in a gitignored `.env`
   `content/posts/_index.md` sets `[cascade] feature = "no-onpage-feature"` so the card is social-only, not an on-page hero.
   Regenerate when a title or tags change.
 - **LLM-friendliness:** `/llms.txt`, `/llms-full.txt`, and per-page markdown twins are generated via Hugo output formats — see the `add-llms-txt` skill.
-  `robots.txt` allows the major AI crawlers.
+  `robots.txt` allows search crawlers and points to the sitemap.
+  Cloudflare prepends its managed rules for training crawlers on the live domain.
+  Keep the template free of conflicting exceptions for those crawlers.
   Don't hand-edit `public/`.
 - **Audit & loop:** run the `audit-static-site` skill against `public/` (must report 0 errors); the on-demand `reachability-loop` skill ties audit + `report-site-analytics` into a measure→fix→log cycle (`docs/reachability/`).
 
