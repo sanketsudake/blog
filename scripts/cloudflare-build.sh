@@ -11,10 +11,9 @@
 # preview`, whose overlay sets noindex, so GA is never injected
 # into preview HTML and analytics stays clean of *.workers.dev traffic.
 #
-# Previews also override baseURL with the per-branch *.workers.dev URL
-# so asset references and Hugo's SRI integrity hashes resolve
-# same-origin — otherwise the preview HTML points at ssudake.com for
-# its CSS/JS, fails SRI's CORS check, and renders unstyled.
+# The branch URL supplies absolute canonical and feed URLs.
+# Relative paths keep fingerprinted CSS and JS on the active hostname
+# for both the branch preview and each commit preview.
 #
 # Workers Builds doesn't inject a deployment-URL env var (Pages exposed
 # CF_PAGES_URL; Workers Builds only gives us WORKERS_CI_BRANCH and
@@ -55,3 +54,5 @@ else
     echo "Preview build for branch '${WORKERS_CI_BRANCH:-local}' -> baseURL ${preview_url}"
     hugo --gc --minify -e preview --baseURL "$preview_url"
 fi
+
+python3 scripts/check-book-links.py public

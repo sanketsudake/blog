@@ -17,9 +17,9 @@
 //   The script branches on WORKERS_CI_BRANCH: master uses the default
 //   baseURL from config/_default/hugo.toml (https://ssudake.com/), every
 //   other branch overrides baseURL with the per-branch preview URL on
-//   *-ssudake-blog.sanketsudake.workers.dev. Without this, Hugo bakes
-//   ssudake.com into preview HTML and SRI fails on the cross-origin
-//   asset fetch. See scripts/cloudflare-build.sh for the full rationale.
+//   *-ssudake-blog.sanketsudake.workers.dev for canonical and feed URLs.
+//   Fingerprinted CSS and scripts use relative paths so that commit
+//   previews also load assets from their own deployment.
 //
 // Workers Builds selects its initial tools before it reads Wrangler settings.
 // GO_VERSION and HUGO_VERSION are dashboard build variables, not runtime vars.

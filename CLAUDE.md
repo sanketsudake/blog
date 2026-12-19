@@ -16,6 +16,8 @@ Match those locally if a build behaves oddly.
 Most of `layouts/` is upgrade-safe (custom talks layouts, shortcodes, robots.txt, llms.txt templates, and an `rss.xml` that overrides Hugo's *embedded* template, not a Congo one).
 But these files copy a **Congo module partial/layout** and patch it — after any `hugo mod get -u`, re-diff each against the new module version (`~/Library/Caches/hugo_cache/modules/.../jpanther/congo/v2@<ver>/layouts/`) and re-apply the change:
 
+- `layouts/_partials/head.html` and `layouts/_partials/vendor.html` use `.RelPermalink` for fingerprinted styles and scripts.
+  This keeps each Cloudflare branch and commit preview on its own hostname.
 - `layouts/_partials/schema.html` links the homepage and articles to the author’s `ProfilePage` at `/about/`.
   Keep the article images, `BlogPosting` type, publisher, and URL-form `mainEntityOfPage`.
 - `layouts/_partials/sharing-links.html` — replaces the removed `site.Data` with `hugo.Data`.
