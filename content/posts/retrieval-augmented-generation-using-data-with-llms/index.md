@@ -6,6 +6,7 @@ categories = []
 summary = "What is Retrieval-Augmented Generation (RAG)? Learn how to use RAG to train LLMs on specific data within the demo app for accurate and contextual responses."
 canonicalURL = "https://www.infracloud.io/blogs/retrieval-augmented-generation-using-data-with-llms/"
 showTableOfContents = true
+xml = false
 +++
 
 > *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/retrieval-augmented-generation-using-data-with-llms/).*

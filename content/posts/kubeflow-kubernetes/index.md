@@ -6,6 +6,7 @@ categories = []
 summary = "Kubeflow is a toolkit to manage different areas of machine learning like model develop/train/deploy etc. Read the post to know why is an important milestone."
 canonicalURL = "https://www.infracloud.io/blogs/kubeflow-machine-learning-kubernetes/"
 showTableOfContents = true
+xml = false
 +++
 
 > *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/kubeflow-machine-learning-kubernetes/).*

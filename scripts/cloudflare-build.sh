@@ -8,7 +8,7 @@
 # (https://ssudake.com/) and run with `-e production`, which layers in
 # config/production/hugo.toml — the only place the Google Analytics ID
 # is configured. Preview builds on every other branch run with `-e
-# preview`, which has no overlay directory, so GA is never injected
+# preview`, whose overlay sets noindex, so GA is never injected
 # into preview HTML and analytics stays clean of *.workers.dev traffic.
 #
 # Previews also override baseURL with the per-branch *.workers.dev URL

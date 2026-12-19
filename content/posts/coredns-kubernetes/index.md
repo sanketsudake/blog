@@ -6,6 +6,7 @@ categories = []
 summary = "This post highlights observability, effective configuration and troubleshooting around CoreDNS, which is the default DNS service on Kubernetes."
 canonicalURL = "https://www.infracloud.io/blogs/using-coredns-effectively-kubernetes/"
 showTableOfContents = true
+xml = false
 +++
 
 > *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/using-coredns-effectively-kubernetes/).*

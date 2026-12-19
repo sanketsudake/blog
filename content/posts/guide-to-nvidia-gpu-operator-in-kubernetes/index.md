@@ -6,6 +6,7 @@ categories = []
 summary = "What is NVIDIA GPU Operator? Learn its installation, features, and how it manages GPU resources efficiently in Kubernetes environments to scale AI/ML workloads."
 canonicalURL = "https://www.infracloud.io/blogs/guide-to-nvidia-gpu-operator-in-kubernetes/"
 showTableOfContents = true
+xml = false
 +++
 
 > *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/guide-to-nvidia-gpu-operator-in-kubernetes/).

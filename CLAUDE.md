@@ -61,13 +61,15 @@ categories = []
 summary = "…"
 canonicalURL = "https://www.infracloud.io/blogs/<slug>/"   # only if cross-posted
 showTableOfContents = true
+xml = false   # only when the canonical URL is on another site
 +++
 ```
 
 `showTableOfContents = true` is set on every post — keep it.
 `categories` is intentionally empty across the site; tags do the categorisation work.
 
-If a post is cross-posted (most older ones are), include `canonicalURL` **and** open the body with the attribution blockquote used elsewhere:
+For cross-posts, set `canonicalURL` and `xml = false` so Congo excludes the local copy from the sitemap.
+Open the body with the attribution blockquote used elsewhere.
 
 ```markdown
 > *This post was originally published on [InfraCloud's blog](<canonical URL>).*

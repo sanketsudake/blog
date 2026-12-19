@@ -6,6 +6,7 @@ categories = []
 summary = "The virtual kubelet is an exciting development - it brings many different hybrid services on the same platform and gets you best of all worlds."
 canonicalURL = "https://www.infracloud.io/blogs/hybrid-virtual-kubelet/"
 showTableOfContents = true
+xml = false
 +++
 
 > *This post was originally published on [InfraCloud's blog](https://www.infracloud.io/blogs/hybrid-virtual-kubelet/).*
