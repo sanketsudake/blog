@@ -65,7 +65,7 @@ BOOKS = {
         "pdf": "https://github.com/sanketsudake/k8s-worksheet/releases/latest/download/kubernetes-internals-worksheet.pdf",
     },
     "agentic-engineering": {
-        "release": "v1.3.1",
+        "release": "v1.4.0",
         "title": "Agentic Engineering Worksheet",
         "description": (
             "Build and operate AI agents with 35 worked examples covering tool use, memory, "
