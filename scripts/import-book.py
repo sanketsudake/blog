@@ -35,11 +35,11 @@ BLOG_ROOT = Path(__file__).resolve().parent.parent
 # ride at the end as chapter `chapters + 1`.
 BOOKS = {
     "k8s-worksheet": {
-        "release": "v0.4.0",
+        "release": "v0.5.0",
         "title": "Kubernetes Internals Worksheet",
         "description": (
-            "Learn Kubernetes internals by tracing 30 flows from the API server to the kubelet. "
-            "Read the free book online or download the PDF with diagrams and interview questions."
+            "Trace 30 Kubernetes v1.38 flows from the API server to the kubelet. "
+            "Use diagrams and exercises to diagnose failures and practice interview answers."
         ),
         "weight": 1,
         "chapters": 12,
@@ -52,13 +52,12 @@ BOOKS = {
             ("Reference", [13]),
         ],
         "summary": (
-            "A flow-first Kubernetes internals book for senior, staff, and principal "
-            "engineers — 30 end-to-end flows, sequence diagrams, failure modes, and "
-            "tiered interview questions with model answers."
+            "Follow a pod from kubectl apply to its first request in Kubernetes v1.38. "
+            "Diagnose failures and check your answers against the examples in each chapter."
         ),
         "appendices_summary": (
-            "Quick-reference tables, a glossary, the answer-quality rubric, "
-            "the principal's lens, and further reading — the book's last-hour revision layer."
+            "Use the offline exercise to decide which pod can receive a new connection. "
+            "Check your answer with the rubric, reference tables and glossary."
         ),
         "image": "og/k8s-worksheet-book.png",
         "repo": "https://github.com/sanketsudake/k8s-worksheet",
