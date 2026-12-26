@@ -9,6 +9,22 @@ check = runpy.run_path(str(Path(__file__).with_name("check-book-links.py")))["ch
 
 
 class BookLinksTest(unittest.TestCase):
+    def test_preview_pins_source_and_omits_the_release_pdf(self):
+        book = "k8s-worksheet"
+        cfg = dict(importer["BOOKS"][book], parts=[])
+        cfg.pop("preview_commit", None)
+        build_index = importer["build_index"]
+        self.assertEqual(importer["source_ref"](cfg), cfg["release"])
+        self.assertIn(cfg["pdf"], build_index(book, cfg, [], "abc1234", "2026-12-26"))
+        cfg["preview_commit"] = "main"
+        with self.assertRaisesRegex(SystemExit, "full Git commit ID"):
+            importer["source_ref"](cfg)
+        commit = cfg["preview_commit"] = "a" * 40
+        self.assertEqual(importer["source_ref"](cfg), commit)
+        index = build_index(book, cfg, [], commit[:7], "2026-12-26")
+        self.assertIn(f"/compare/{cfg['release']}...{commit}", index)
+        self.assertNotIn(cfg["pdf"], index)
+
     def test_generated_book_detects_edits_missing_pages_and_extra_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             expected, actual = Path(tmp) / "source", Path(tmp) / "site"
