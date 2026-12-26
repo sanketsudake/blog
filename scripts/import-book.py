@@ -14,8 +14,6 @@ re-run this script after a book release instead:
     python3 scripts/import-book.py --book agentic-engineering --check
 
 Set the release in BOOKS first. The checkout can stay on any branch.
-For a branch preview, add preview_commit with the full source commit ID.
-After publication, remove preview_commit and update release to the new tag.
 
 To add a book, add an entry to BOOKS below and a branded card under static/og/.
 """
@@ -37,8 +35,7 @@ BLOG_ROOT = Path(__file__).resolve().parent.parent
 # ride at the end as chapter `chapters + 1`.
 BOOKS = {
     "k8s-worksheet": {
-        "release": "v0.4.0",
-        "preview_commit": "24156ef1cf153008b8702cd9fe685582ac0902a6",  # k8s-worksheet PR #15
+        "release": "v0.5.0",
         "title": "Kubernetes Internals Worksheet",
         "description": (
             "Trace 30 Kubernetes v1.38 flows from the API server to the kubelet. "
@@ -59,7 +56,7 @@ BOOKS = {
             "Choose a reading path, diagnose a failure and check your answer against the rubric."
         ),
         "appendices_summary": (
-            "Practice diagnosing a pod that gets no traffic without using a cluster. "
+            "Use the offline exercise to decide which pod can receive a new connection. "
             "Check your answer with the rubric, reference tables and glossary."
         ),
         "image": "og/k8s-worksheet-book.png",
@@ -99,16 +96,6 @@ BOOKS = {
         "pdf": "https://github.com/sanketsudake/agentic-engineering/releases/latest/download/agentic-engineering-worksheet.pdf",
     },
 }
-
-
-def source_ref(cfg: dict) -> str:
-    """Use a fixed commit for a preview and a tag for a published book."""
-    if "preview_commit" in cfg:
-        commit = cfg["preview_commit"]
-        if not re.fullmatch(r"[0-9a-f]{40}", commit):
-            sys.exit("error: preview_commit must be a full Git commit ID")
-        return commit
-    return cfg["release"]
 
 
 def slugify(text: str) -> str:
@@ -174,7 +161,7 @@ def rewrite_links(body: str, book: str, slug_by_file: dict[str, str], path: Path
             kind = "tree" if target.is_dir() else "blob"
             name = quote(target.relative_to(root).as_posix(), safe="/")
             cfg = BOOKS[book]
-            dest = f"{cfg['repo']}/{kind}/{source_ref(cfg)}/{name}"
+            dest = f"{cfg['repo']}/{kind}/{cfg['release']}/{name}"
         return m["prefix"] + dest + suffix
 
     out, fence = [], None
@@ -263,8 +250,6 @@ def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: s
     # Congo's prev/next arrows read backwards for weight-ordered sections;
     # the cascade flips them for every chapter at once. `repo` and `pdf` feed
     # the chapter call-to-action in layouts/books/single.html.
-    preview = cfg.get("preview_commit")
-    pdf = "" if preview else cfg["pdf"]
     fm = "\n".join([
         "+++",
         generated_comment(book, commit),
@@ -275,7 +260,7 @@ def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: s
         f"description = {toml_str(cfg['description'])}",
         f"images = [{toml_str(cfg['image'])}]",
         f"repo = {toml_str(cfg['repo'])}",
-        f"pdf = {toml_str(pdf)}",
+        f"pdf = {toml_str(cfg['pdf'])}",
         "groupByYear = false",
         "[cascade]",
         "  invertPagination = true",
@@ -283,9 +268,6 @@ def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: s
     ])
     by_num = {c["number"]: c for c in chapters}
     toc = []
-    if preview:
-        comparison = f"{cfg['repo']}/compare/{cfg['release']}...{preview}"
-        toc.append(f"**Preview.** [Review changes since {cfg['release']}]({comparison}).\n")
     if guide:
         toc.extend([guide, "", "## Chapters", ""])
     for part, nums in cfg["parts"]:
@@ -362,18 +344,17 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="compare without writing the book")
     args = ap.parse_args()
     book = args.book
-    cfg = BOOKS[book]
-    source = source_ref(cfg)
+    release = BOOKS[book]["release"]
     repo = Path(args.source or (BLOG_ROOT.parent / book)).resolve()
     git = ["git", "-C", str(repo)]
-    ref = source if "preview_commit" in cfg else f"refs/tags/{source}^{{commit}}"
+    ref = f"refs/tags/{release}^{{commit}}"
     try:
         revision, date = subprocess.check_output(
             git + ["show", "-s", "--format=%H %cI", ref], text=True).split()
     except subprocess.CalledProcessError:
-        sys.exit(f"Cannot read {book}@{source} in {repo}. Fetch the source branch or release tag first.")
+        sys.exit(f"Cannot read {book}@{release} in {repo}. Fetch the release tags first.")
 
-    # Read the pinned revision even if the sibling checkout contains draft edits.
+    # Read the exact release even if the sibling checkout contains draft edits.
     dest = BLOG_ROOT / "content" / "books" / book
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "source"
@@ -384,7 +365,7 @@ def main() -> None:
         generate(book, src, out, revision[:7], date)
         changes = differences(out, dest)
         if not changes:
-            print(f"{book} matches {source} ({revision[:7]}).")
+            print(f"{book} matches {release} ({revision[:7]}).")
             return
         if args.check:
             for path in changes:
@@ -393,7 +374,7 @@ def main() -> None:
         if dest.exists():
             shutil.rmtree(dest)
         shutil.copytree(out, dest)
-        print(f"Imported {book}@{source} ({revision[:7]}) into {dest}.")
+        print(f"Imported {book}@{release} ({revision[:7]}) into {dest}.")
 
 
 if __name__ == "__main__":

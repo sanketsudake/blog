@@ -9,22 +9,6 @@ check = runpy.run_path(str(Path(__file__).with_name("check-book-links.py")))["ch
 
 
 class BookLinksTest(unittest.TestCase):
-    def test_preview_pins_source_and_omits_the_release_pdf(self):
-        book = "k8s-worksheet"
-        cfg = dict(importer["BOOKS"][book], parts=[])
-        cfg.pop("preview_commit", None)
-        build_index = importer["build_index"]
-        self.assertEqual(importer["source_ref"](cfg), cfg["release"])
-        self.assertIn(cfg["pdf"], build_index(book, cfg, [], "abc1234", "2026-12-26"))
-        cfg["preview_commit"] = "main"
-        with self.assertRaisesRegex(SystemExit, "full Git commit ID"):
-            importer["source_ref"](cfg)
-        commit = cfg["preview_commit"] = "a" * 40
-        self.assertEqual(importer["source_ref"](cfg), commit)
-        index = build_index(book, cfg, [], commit[:7], "2026-12-26")
-        self.assertIn(f"/compare/{cfg['release']}...{commit}", index)
-        self.assertNotIn(cfg["pdf"], index)
-
     def test_generated_book_detects_edits_missing_pages_and_extra_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             expected, actual = Path(tmp) / "source", Path(tmp) / "site"
@@ -74,7 +58,7 @@ class BookLinksTest(unittest.TestCase):
                               "[Start](chapters/ch01.md#first)\n\n## Chapters\n\nOther content\n")
             slugs = {"ch01": "intro", "appendices": "appendices"}
             guide = importer["k8s_reading_guide"](root, slugs)
-            ref = importer["source_ref"](importer["BOOKS"]["k8s-worksheet"])
+            ref = importer["BOOKS"]["k8s-worksheet"]["release"]
             self.assertIn('{{< relref "/books/k8s-worksheet/intro" >}}#first', guide)
             self.assertIn(f"/blob/{ref}/FLOWS.md#find-a-flow-by-symptom", guide)
             self.assertNotIn("Other content", guide)
