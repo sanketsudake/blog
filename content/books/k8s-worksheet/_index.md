@@ -3,7 +3,7 @@
 title = "Kubernetes Internals Worksheet"
 date = 2026-12-26T22:22:46+05:30
 weight = 1
-summary = "Follow a pod from kubectl apply to its first request in Kubernetes v1.38. Choose a reading path, diagnose a failure and check your answer against the rubric."
+summary = "Follow a pod from kubectl apply to its first request in Kubernetes v1.38. Diagnose failures and check your answers against the examples in each chapter."
 description = "Trace 30 Kubernetes v1.38 flows from the API server to the kubelet. Use diagrams and exercises to diagnose failures and practice interview answers."
 images = ["og/k8s-worksheet-book.png"]
 repo = "https://github.com/sanketsudake/k8s-worksheet"
@@ -12,26 +12,6 @@ groupByYear = false
 [cascade]
   invertPagination = true
 +++
-
-## How to use this edition
-
-The source covers **Kubernetes v1.38**.
-Start with a pod manifest and follow one request before you study each component.
-
-| Goal | Reading order | Check your understanding |
-|---|---|---|
-| Trace a pod | [Flow 1]({{< relref "/books/k8s-worksheet/architecture-big-picture" >}}#flow-1-what-happens-when-you-run-kubectl-apply) → [Flow 5]({{< relref "/books/k8s-worksheet/scheduler-internals" >}}#flow-5-what-happens-when-a-pod-is-created-and-a-node-is-chosen) → [Flow 8]({{< relref "/books/k8s-worksheet/kubelet-pods-the-node" >}}#flow-8-what-happens-when-a-pod-goes-from-created-to-running-master-flow) → [Flow 23]({{< relref "/books/k8s-worksheet/networking-cni" >}}#flow-23-what-happens-when-a-pod-becomes-ready-endpoint-propagation) | Try the read-only readiness exercise after Flow 8. |
-| Write a controller | Chapters 2, 5 and 6 | Find the bugs in the three Go examples before reading the fixes. |
-| Diagnose a startup failure | Chapters 3, 4 and 7–9 | Name the last successful step and the next object or log to inspect. |
-| Make a platform decision | Chapters 10–12 | Use the failure matrix, then write the one-page strategy before reading the example. |
-
-For each route, answer one question aloud.
-Use [Appendix C]({{< relref "/books/k8s-worksheet/appendices" >}}#appendix-c--answer-quality-rubric) to score it.
-Return the next day and draw the flow from memory.
-
-[Practice without a cluster]({{< relref "/books/k8s-worksheet/appendices" >}}#practice-without-a-cluster) · [Find a flow by symptom](https://github.com/sanketsudake/k8s-worksheet/blob/v0.5.0/FLOWS.md#find-a-flow-by-symptom)
-
-## Chapters
 
 **Part A — Foundations & control plane internals**
 

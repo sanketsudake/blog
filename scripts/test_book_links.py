@@ -33,7 +33,7 @@ class BookLinksTest(unittest.TestCase):
                 path.parent.mkdir(parents=True)
                 path.touch()
             def rewrite(text):
-                return rewrite_links(text, "agentic-engineering", {"ch01": "agent-loop"}, source, root)
+                return rewrite_links(text, "agentic-engineering", {"ch01": "agent-loop"}, source)
             relref = '{{< relref "/books/agentic-engineering/agent-loop" >}}'
             release = importer["BOOKS"]["agentic-engineering"]["release"]
             self.assertEqual(rewrite('[Trace](../chapters/ch01.md#trace-2)'), f'[Trace]({relref}#trace-2)')
@@ -45,23 +45,6 @@ class BookLinksTest(unittest.TestCase):
             self.assertEqual(rewrite(literal), literal)
             with self.assertRaisesRegex(ValueError, "missing repository target"):
                 rewrite('[missing](missing.md)')
-
-    def test_reading_guide_links_to_chapters_and_pinned_flow_index(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "chapters").mkdir()
-            (root / "chapters/ch01.md").touch()
-            (root / "chapters/appendices.md").touch()
-            (root / "FLOWS.md").touch()
-            readme = root / "README.md"
-            readme.write_text("# Title\n\n## How to use this edition\n\n"
-                              "[Start](chapters/ch01.md#first)\n\n## Chapters\n\nOther content\n")
-            slugs = {"ch01": "intro", "appendices": "appendices"}
-            guide = importer["k8s_reading_guide"](root, slugs)
-            ref = importer["BOOKS"]["k8s-worksheet"]["release"]
-            self.assertIn('{{< relref "/books/k8s-worksheet/intro" >}}#first', guide)
-            self.assertIn(f"/blob/{ref}/FLOWS.md#find-a-flow-by-symptom", guide)
-            self.assertNotIn("Other content", guide)
 
     def test_build_rejects_a_missing_rendered_fragment(self):
         with tempfile.TemporaryDirectory() as tmp:

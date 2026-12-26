@@ -53,7 +53,7 @@ BOOKS = {
         ],
         "summary": (
             "Follow a pod from kubectl apply to its first request in Kubernetes v1.38. "
-            "Choose a reading path, diagnose a failure and check your answer against the rubric."
+            "Diagnose failures and check your answers against the examples in each chapter."
         ),
         "appendices_summary": (
             "Use the offline exercise to decide which pod can receive a new connection. "
@@ -139,9 +139,9 @@ LINK_RE = re.compile(
 )
 
 
-def rewrite_links(body: str, book: str, slug_by_file: dict[str, str], path: Path, root: Path) -> str:
+def rewrite_links(body: str, book: str, slug_by_file: dict[str, str], path: Path) -> str:
     """Send chapter links to Hugo and other source files to the book repository."""
-    root = root.resolve()
+    root = path.parent.parent.resolve()
 
     def replace(m: re.Match) -> str:
         raw = m["dest"]
@@ -154,7 +154,7 @@ def rewrite_links(body: str, book: str, slug_by_file: dict[str, str], path: Path
         if not target.is_relative_to(root) or not target.exists():
             raise ValueError(f"{path}: missing repository target {raw}")
         suffix = ("?" + url.query if url.query else "") + ("#" + url.fragment if url.fragment else "")
-        if target.parent == root / "chapters" and target.suffix == ".md" and target.stem in slug_by_file:
+        if target.parent == path.parent.resolve() and target.suffix == ".md" and target.stem in slug_by_file:
             slug = slug_by_file[target.stem]
             dest = f'{{{{< relref "/books/{book}/{slug}" >}}}}'
         else:
@@ -232,21 +232,7 @@ def front_matter(book: str, commit: str, **fields: str) -> str:
     return "\n".join(out)
 
 
-def k8s_reading_guide(src: Path, slug_by_file: dict[str, str]) -> str:
-    """Reuse the worksheet's reading paths and link directly to the online chapters."""
-    readme = src / "README.md"
-    heading = "## How to use this edition"
-    _, found, rest = readme.read_text(encoding="utf-8").partition(heading + "\n")
-    if not found:
-        raise ValueError(f"{readme}: missing {heading}")
-    guide = rest.split("\n## ", 1)[0].strip()
-    links = ("[Practice without a cluster](chapters/appendices.md#practice-without-a-cluster)"
-             " · [Find a flow by symptom](FLOWS.md#find-a-flow-by-symptom)")
-    return rewrite_links(f"{heading}\n\n{guide}\n\n{links}", "k8s-worksheet", slug_by_file, readme, src)
-
-
-def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: str,
-                guide: str = "") -> str:
+def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: str) -> str:
     # Congo's prev/next arrows read backwards for weight-ordered sections;
     # the cascade flips them for every chapter at once. `repo` and `pdf` feed
     # the chapter call-to-action in layouts/books/single.html.
@@ -268,8 +254,6 @@ def build_index(book: str, cfg: dict, chapters: list[dict], commit: str, date: s
     ])
     by_num = {c["number"]: c for c in chapters}
     toc = []
-    if guide:
-        toc.extend([guide, "", "## Chapters", ""])
     for part, nums in cfg["parts"]:
         toc.append(f"**{part}**\n")
         for n in nums:
@@ -312,14 +296,13 @@ def generate(book: str, src: Path, out_dir: Path, commit: str, date: str) -> Non
             images=f"[{toml_str(cfg['image'])}]",
             showTableOfContents="true",
         )
-        body = rewrite_links(c["body"], book, slug_by_file, src / "chapters" / f"{c['file']}.md", src)
+        body = rewrite_links(c["body"], book, slug_by_file, src / "chapters" / f"{c['file']}.md")
         path = page_dir / "index.md"
         path.write_text(fm + "\n\n" + body, encoding="utf-8")
         written.append(path)
 
     index = out_dir / "_index.md"
-    guide = k8s_reading_guide(src, slug_by_file) if book == "k8s-worksheet" else ""
-    index.write_text(build_index(book, cfg, chapters, commit, date, guide), encoding="utf-8")
+    index.write_text(build_index(book, cfg, chapters, commit, date), encoding="utf-8")
     written.append(index)
 
     subprocess.check_call(
